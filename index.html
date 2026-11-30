@@ -3,13 +3,14 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <script type="module" src="https://unpkg.com/ionicons@8.0.0/dist/ionicons/ionicons.esm.js"></script>
-<script nomodule src="https://unpkg.com/ionicons@8.0.0/dist/ionicons/ionicons.js"></script>
-  <script src="https://unpkg.com/ionicons@4.5.10-0/dist/ionicons.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#100c1c">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="4U celebrations | هدايا رقمية مميزة">
+  <meta property="og:description" content="شوف التصميمات بنفسك واعرف أسعارها واطلب بضغطة على واتساب.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%232a1b3a'/%3E%3Ctext x='32' y='42' font-size='28' font-weight='800' text-anchor='middle' fill='%23f4dfb0' font-family='Arial,sans-serif'%3E4U%3C/text%3E%3C/svg%3E">
   <meta name="description" content="4U celebrations - مواقع هدايا رقمية مميزة لكل مناسبة، بتصميمات تفاعلية وذكريات لا تُنسى.">
-  <title>4U celebrations | Make Moments Unforgettable</title>
+  <title>4U celebrations</title>
   <link rel="stylesheet" href="style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -189,12 +190,12 @@
     <!-- Stats: عدّل الأرقام حسب الواقع -->
     <div class="container stats reveal">
       <div class="stat">
-        <strong data-count="3" data-suffix="+">0</strong>
+        <strong id="statDesigns" data-count="3">0</strong>
         <span>تصميمات متاحة حاليًا</span>
       </div>
 
       <div class="stat">
-        <strong data-count="6" data-suffix="+">0</strong>
+        <strong id="statOccasions" data-count="5">0</strong>
         <span>أنواع مناسبات ممكنة</span>
       </div>
 
@@ -212,8 +213,8 @@
           <div class="section-kicker">THE COLLECTION</div>
           <h2>اختار الهدية اللي <span class="gradient-text">تناسبك</span></h2>
           <p>
-            شوف التصميمات المتاحة وافتح المعاينة بنفسك
-            وكل تصميم تقدر تبدأ منه وتخصصه على حسب مناسبتك
+            شوف التصميمات المتاحة وجرّب المعاينة بنفسك من غير ما تسيب الصفحة، وكل تصميم مكتوب عليه سعره.
+            عجبك واحد؟ اطلبه بضغطة على واتساب
           </p>
         </div>
 
@@ -225,6 +226,8 @@
         <button class="filter-btn" data-filter="birthday">أعياد الميلاد</button>
         <button class="filter-btn" data-filter="love">اعياد حب</button>
         <button class="filter-btn" data-filter="achievement">الإنجازات</button>
+        <button class="filter-btn" data-filter="Reconciliation">مصالحات</button>
+        <button class="filter-btn" data-filter="Confessions">اعترافات</button>
       </div>
 
       <div class="templates-grid" id="templatesGrid">
@@ -282,7 +285,7 @@
         <article class="feature reveal">
           <div class="feature-icon">⊘</div>
           <h3>بدون إعلانات</h3>
-          <p>تصميم متجاوب يراعي شاشات الموبايلات والأجهزة المختلفة.</p>
+          <p>تجربة مريحة بدون إعلانات تزعج اللي بيتفرج علي الهدية</p>
         </article>
 
         <article class="feature reveal">
@@ -418,7 +421,5 @@
   </footer>
 
 <script src="script.js"></script>
-<script type="module" src="https://unpkg.com/ionicons@8.0.0/dist/ionicons/ionicons.esm.js"></script>
-<script nomodule src="https://unpkg.com/ionicons@8.0.0/dist/ionicons/ionicons.js"></script>
 </body>
 </html>
