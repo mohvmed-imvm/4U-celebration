@@ -1,10 +1,12 @@
-
 /* =====================================================
    1) إعدادات الموقع
    ===================================================== */
 
 const CONFIG = {
   whatsappNumber: "201040275280",
+
+  /* العملة اللي بتظهر جنب السعر */
+  currency: { ar: "ج.م", en: "EGP" },
 
   socialLinks: [
     {
@@ -15,7 +17,7 @@ const CONFIG = {
     },
     {
       name: "TikTok",
-      url: "https://www.tiktok.com/@celebrates4u",
+      url: "https://www.tiktok.com/@4u_celebrations",
       color: "#FFFFFF",
       icon: "tiktok"
     },
@@ -30,123 +32,330 @@ const CONFIG = {
 
 
 /* =====================================================
-   2) التصميمات المتاحة
-   ===================================================== */
+   2) التصنيفات + التصميمات المتاحة
+   =====================================================
+
+   لإضافة تصميم جديد: انسخ أي عنصر من اللي تحت وغيّر بياناته.
+   - id        : اسم إنجليزي قصير بدون مسافات ومش بيتكرر (بيتستخدم في لينك التصميم)
+   - price     : السعر بالأرقام فقط (لو سيبته فاضي هيظهر "اسأل عن السعر")
+   - oldPrice  : (اختياري) سعر قبل الخصم، بيظهر متشطّب جنب السعر
+   - note      : (اختياري) ملاحظة بتظهر فوق المعاينة، زي باسوورد التجربة
+   - ar / en   : النصوص بالعربي والإنجليزي
+*/
+
+const CATEGORIES = {
+  birthday:       { ar: "أعياد الميلاد", en: "Birthdays" },
+  love:           { ar: "اعياد حب",      en: "Love & memories" },
+  achievement:    { ar: "الإنجازات",     en: "Achievements" },
+  Reconciliation: { ar: "مصالحه",        en: "Reconciliation" },
+  Confessions:    { ar: "اعترافات",      en: "Confessions" }
+};
 
 const templates = [
   {
-    id: "birthday-girl",
-    number: "01",
-    title: "عيد ميلاد بنوتة",
-    category: "birthday",
-    categoryName: "أعياد الميلاد",
-    description: "هدية وردي رقيقة فيها عد تنازلي وهدية ورسالة وصور وموسيقى حسب اختيارك.",
-    emoji: "🎂",
-    miniBrand: "HAPPY BIRTHDAY",
-    previewTitle: "It's your day",
-    previewCaption: "A little magic just for you",
-    theme: "theme-birthday-girl",
-    type: "مناسبة شخصية",
-    url: "https://mohvmed-imvm.github.io/birthdayGirl-1/",
-    message: "عايز أطلب تصميم عيد ميلاد بنوتة"
-  },
-    {
     id: "birthday-boy",
-    number: "02",
-    title: "عيد ميلاد ولد",
     category: "birthday",
-    categoryName: "أعياد الميلاد",
-    description: "هدية فيها عد تنازلي وهدية ورسالة وصور وموسيقى حسب اختيارك.",
+    price: 150,
+    oldPrice: 200,
     emoji: "🎂",
     miniBrand: "HAPPY BIRTHDAY",
     previewTitle: "It's your day",
     previewCaption: "A little magic just for you",
     theme: "theme-birthday-boy",
-    type: "مناسبة شخصية",
-    url: "https://mohvmed-imvm.github.io/birthdayBoy-1/",
-    message: "عايز أطلب تصميم عيد ميلاد بنوتة"
+    url: "https://mohvmed-imvm.github.io/Omar-Rawan/",
+    ar: {
+      title: "Midnight",
+      description: "ديزاين ازرق هادي، عد تنازلي، صندوق هديه، صور، اغنيه، مسدج، اسمكو انتو الاتنين جنب بعض❤️",
+      type: "مناسبة شخصية"
+    },
+    en: {
+      title: "Midnight",
+      description: "A gift with a countdown, a present, a message, photos, and music of your choice.",
+      type: "Personal occasion"
+    }
+  },
+  {
+    id: "love-confession-letter",
+    category: "Confessions",
+    price: 250,
+    oldPrice: 300,
+    emoji: "💍",
+    miniBrand: "OUR STORY",
+    previewTitle: "♡Love Confessions",
+    previewCaption: "Every moment means something",
+    theme: "theme-anniversary-5",
+    url: "https://mohvmed-imvm.github.io/Gift/",
+    ar: {
+      title: "Chat",
+      description: "ديزاين شات، عدد مفتوح من المسدجات، عدد مفتوح من الصور، ريكورد بصوتك او اغنيه او الاتنين، تاريخ المناسبه، مسدج كبيره❤️",
+      type: "مناسبة خاصة"
+    },
+    en: {
+      title: "Chat",
+      description: "A love-letter design: every tap reveals another word of the letter, along with your photos together.",
+      type: "Special occasion"
+    }
+  },
+  {
+    id: "reconciliation-book",
+    category: "Reconciliation",
+    price: 200,
+    emoji: "❤️‍🩹",
+    miniBrand: "OUR STORY",
+    previewTitle: "♡Sorry",
+    previewCaption: "Every moment means something",
+    theme: "theme-anniversary-4",
+    url: "https://mohvmed-imvm.github.io/Youssef-Hana/",
+    ar: {
+      title: "Book",
+      description: "ديزاين كتاب، صوره قصادها مسدج بتاريخ الصوره المميز، اغنيه، مسدج صغيره❤️",
+      type: "مناسبة خاصة"
+    },
+    en: {
+      title: "Book",
+      description: "A storybook design to make up through your story: every photo comes with a message and the date of that special day.",
+      type: "Special occasion"
+    }
+  },
+  {
+    id: "love-confession-letter",
+    category: "Confessions",
+    price: 250,
+    oldPrice:200,
+    emoji: "💍",
+    miniBrand: "OUR STORY",
+    previewTitle: "♡Love",
+    previewCaption: "Every moment means something",
+    theme: "theme-anniversary-5",
+    url: "https://mohvmed-imvm.github.io/Hossam-Malak/",
+    ar: {
+      title: "Letter",
+      description: "ديزاين جواب، مسدج ف الجواب كل سطر بيظهر لما بندوس ع الزرار، صور، اغنيه، مسدج صغيره❤️",
+      type: "مناسبة خاصة"
+    },
+    en: {
+      title: "Letter",
+      description: "A love-letter design: every tap reveals another word of the letter, along with your photos together.",
+      type: "Special occasion"
+    }
+  },
+  {
+    id: "birthday-boy-call",
+    category: "birthday",
+    price: 250,
+    emoji: "🎂",
+    miniBrand: "HAPPY BIRTHDAY",
+    previewTitle: "Your day",
+    previewCaption: "A little magic just for you",
+    theme: "theme-birthday-boy",
+    url: "https://mohvmed-imvm.github.io/Hazem-Manar/",
+    note: { ar: "باسوورد المعاينة: LOVE", en: "Preview password: LOVE" },
+    ar: {
+      title: "Blue Call",
+      description: "ديزاين فون، كول باسمك وصورتك، باسوورد، صور، مسدج، اغنيه❤️ (password:LOVE)",
+      type: "مناسبة شخصية"
+    },
+    en: {
+      title: "Blue Call",
+      description: "A gift with a countdown, a present, a message, photos, and music of your choice. (password:LOVE)",
+      type: "Personal occasion"
+    }
+  },
+  {
+    id: "birthday-girl-call",
+    category: "birthday",
+    price: 250,
+    emoji: "🎂",
+    miniBrand: "HAPPY BIRTHDAY",
+    previewTitle: "Call Gift",
+    previewCaption: "A little magic just for you",
+    theme: "theme-birthday-girl-2",
+    url: "https://mohvmed-imvm.github.io/Ahmed-Amira/",
+    note: { ar: "باسوورد المعاينة: 1111", en: "Preview password: 1111" },
+    ar: {
+      title: "Pink Call",
+      description: "هدية كيوت ديزاين موبايل لازم ترد وتكتب الباسوورد عشان الجيفت تفتح. (password:1111)",
+      type: "مناسبة شخصية"
+    },
+    en: {
+      title: "Pink Call",
+      description: "A cute mobile-style gift: answer the call and enter the password to unlock the gift. (password:1111)",
+      type: "Personal occasion"
+    }
+  },
+  {
+    id: "vintage-radio",
+    category: "Confessions",
+    price: 300,
+    oldPrice:350,
+    emoji: "📻",
+    miniBrand: "OUR STORY",
+    previewTitle: "♡Love Confessions",
+    previewCaption: "Every moment means something",
+    theme: "theme-anniversary-5",
+    url: "https://mohvmed-imvm.github.io/4u-vintage-radio/",
+    ar: {
+      title: "Radio",
+      description: "ديزاين راديو، صور بريكورد بيشتغلو مع بعض، ورقه فيها مسدجات وصور، اغنيه❤️",
+      type: "مناسبة خاصة"
+    },
+    en: {
+      title: "Radio",
+      description: "A nostalgic vintage-radio design to deliver your message and confession in a different way.",
+      type: "Special occasion"
+    }
+  },
+  {
+    id: "birthday-football",
+    category: "birthday",
+    price: 300,
+    oldPrice: 350,
+    emoji: "⚽",
+    miniBrand: "HAPPY BIRTHDAY",
+    previewTitle: "Penalty",
+    previewCaption: "A little magic just for you",
+    theme: "theme-birthday-boy",
+    url: "https://mohvmed-imvm.github.io/football-birthday/",
+    ar: {
+      title: "Football",
+      description: "ديزاين لاعب كوره، انيميشن وضربه جزاء حقيقيه، اسمه وسنه ع الكاس، مسدج علي ورقه الكاس، اغنيه❤️",
+      type: "مناسبة شخصية"
+    },
+    en: {
+      title: "Football",
+      description: "A football-themed birthday gift for football fans.",
+      type: "Personal occasion"
+    }
+  },
+  {
+    id: "birthday-girl-cute",
+    category: "birthday",
+    price: 100,
+    oldPrice:150,
+    emoji: "🎂",
+    miniBrand: "HAPPY BIRTHDAY",
+    previewTitle: "Cute Gift",
+    previewCaption: "A little magic just for you",
+    theme: "theme-birthday-girl-1",
+    url: "https://mohvmed-imvm.github.io/birthdayGirl-1/",
+    ar: {
+      title: "Pink Box",
+      description: "ديزاين بينك هادي، صندوق هديه، مسدج، اغنيه❤️",
+      type: "مناسبة شخصية"
+    },
+    en: {
+      title: "Pink Box",
+      description: "A sweet pink surprise with a countdown, a present, a message, photos, and music of your choice.",
+      type: "Personal occasion"
+    }
   },
   {
     id: "anniversary",
-    number: "03",
-    title: "ذكرى حب وجواز",
     category: "love",
-    categoryName: "اعياد حب",
-    description: "تصميم رومانسي للذكرى السنوية أو عيد الجواز، برسالة وصور وتفاصيل خاصة.",
+    price: 150,
     emoji: "💐",
     miniBrand: "OUR STORY",
     previewTitle: "Forever Us",
     previewCaption: "Every moment means something",
     theme: "theme-anniversary-1",
-    type: "ذكرى خاصة",
     url: "https://mohvmed-imvm.github.io/ValentineDay-1/",
-    message: "عايز أطلب تصميم ذكرى حب أو عيد جواز"
+    ar: {
+      title: "Burgundy Box",
+      description: "ديزاين بيرجندي هادي، صندوق هديه، صور ع شكل بوكيه، مسدج، اغنيه❤️",
+      type: "ذكرى خاصة"
+    },
+    en: {
+      title: "Burgundy Box",
+      description: "A romantic design for an anniversary or wedding day, with a personal message, photos, and special details.",
+      type: "Special anniversary"
+    }
   },
   {
-    id: "anniversaryyy",
-    number: "04",
-    title: "فلانتاين",
+    id: "valentine",
     category: "love",
-    categoryName: "اعياد حب",
-    description: "تصميم رومانسي للذكرى السنوية أو عيد الجواز، برسالة وصور وتفاصيل خاصة.",
+    price: 150,
     emoji: "🌹",
     miniBrand: "OUR STORY",
     previewTitle: "♡Us, Always",
     previewCaption: "Every moment means something",
     theme: "theme-anniversary-2",
-    type: "ذكرى خاصة",
     url: "https://mohvmed-imvm.github.io/ValentineDay-2/",
-    message: "عايز أطلب تصميم ذكرى حب أو عيد جواز"
+    ar: {
+      title: "Valentine Box",
+      description: "ديزاين هادي، صندوق هديه، صور ع شكل بوكيه، مسدج، اغنيه❤️",
+      type: "ذكرى خاصة"
+    },
+    en: {
+      title: "Valentine Box",
+      description: "A calm Valentine's gift with a letter and a personal message.",
+      type: "Special anniversary"
+    }
   },
   {
-    id: "anniversaryy",
-    number: "05",
-    title: "عيد حب",
+    id: "love-day",
     category: "love",
-    categoryName: "اعياد حب",
-    description: "تصميم رومانسي للذكرى السنوية أو عيد الجواز، برسالة وصور وتفاصيل خاصة.",
+    price: 200,
     emoji: "🌹",
     miniBrand: "OUR STORY",
     previewTitle: "♡Us, Always",
     previewCaption: "Every moment means something",
     theme: "theme-anniversary-3",
-    type: "ذكرى خاصة",
     url: "https://mohvmed-imvm.github.io/ValentineDay-3/",
-    message: "عايز أطلب تصميم ذكرى حب أو عيد جواز"
+    ar: {
+      title: "Valentine Letter",
+      description: "ديزاين جواب احمر, مسدج جوه الجواب, اغنيه, صور❤️",
+      type: "ذكرى خاصة"
+    },
+    en: {
+      title: "Valentine Letter",
+      description: "A romantic design for an anniversary or wedding day, with a personal message, photos, and special details.",
+      type: "Special anniversary"
+    }
   },
   {
-    id: "graduationn",
-    number: "06",
-    title: "تخرج ولد",
+    id: "graduation-boy",
     category: "achievement",
-    categoryName: "الإنجازات",
-    description: "احتفال رقمي بإنجاز يستاهل، بتصميم يعبر عن الفرحة والفخر بالنجاح.",
+    price: 150,
     emoji: "🎓",
     miniBrand: "YOU DID IT",
     previewTitle: "The Next Chapter",
     previewCaption: "Your hard work deserves a moment",
     theme: "theme-graduation-boy",
-    type: "إنجاز مهم",
     url: "https://mohvmed-imvm.github.io/GraduationBoy-1/",
-    message: "عايز أطلب تصميم تخرج أو نجاح"
+    ar: {
+      title: "Graduation Boy",
+      description: "هدية تخرج لولد: شريط من 0 ل 100 بيدل على اتمام إنجازاته ورسايل للاحتفال بيه.",
+      type: "إنجاز مهم"
+    },
+    en: {
+      title: "Graduation Boy",
+      description: "A graduation gift for him: a 0-to-100 progress bar that tracks his achievements, with messages to celebrate him.",
+      type: "Important achievement"
+    }
   },
   {
-    id: "graduation",
-    number: "07",
-    title: "تخرج بنت",
+    id: "graduation-girl",
     category: "achievement",
-    categoryName: "الإنجازات",
-    description: "احتفال رقمي بإنجاز يستاهل، بتصميم يعبر عن الفرحة والفخر بالنجاح.",
+    price: 200,
     emoji: "🎓",
     miniBrand: "YOU DID IT",
     previewTitle: "The Next Chapter",
     previewCaption: "Your hard work deserves a moment",
     theme: "theme-graduation-girl",
-    type: "إنجاز مهم",
     url: "https://mohvmed-imvm.github.io/GraduationGirl-1/",
-    message: "عايز أطلب تصميم تخرج أو نجاح"
-  },
+    ar: {
+      title: "Purple Book",
+      description: "ديزاين كتاب، صوره قصادها مسدج بتاريخ الصوره المميز، اغنيه، مسدج صغيره❤️",
+      type: "إنجاز مهم"
+    },
+    en: {
+      title: "Purple Book",
+      description: "A graduation gift for her: a book whose pages are her photos and personal messages from you.",
+      type: "Important achievement"
+    }
+  }
 ];
+
 
 
 /* =====================================================
@@ -167,12 +376,19 @@ if (!["ar", "en"].includes(currentLanguage)) {
 const grid = document.getElementById("templatesGrid");
 const countLabel = document.getElementById("templateCount");
 
-const arrowIcon = `
-  <svg viewBox="0 0 24 24" width="16" height="16"
-       fill="none" stroke="currentColor" stroke-width="1.8"
-       stroke-linecap="round" stroke-linejoin="round"
-       aria-hidden="true">
-    <path d="M7 17 17 7M7 7h10v10"/>
+const waIcon = `
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+    <path d="M20.5 11.8a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.4-4.9A8.4 8.4 0 1 1 20.5 11.8Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+    <path d="M8.4 7.8c.3-.5.6-.5.9-.5h.5c.2 0 .4.1.5.5l.7 1.6c.1.2.1.4-.1.6l-.6.7c-.2.2-.2.4-.1.6.5 1 1.3 1.8 2.3 2.3.2.1.4.1.6-.1l.8-.9c.2-.2.4-.2.6-.1l1.6.8c.3.1.4.3.4.5-.1.7-.4 1.4-.9 1.7-.5.4-1.2.6-2 .4-1.2-.3-2.6-1-4-2.4-1.4-1.4-2.1-2.8-2.3-4-.1-.7.2-1.3.5-1.7Z" fill="currentColor"/>
+  </svg>
+`;
+
+const eyeIcon = `
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none"
+       stroke="currentColor" stroke-width="1.8"
+       stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+    <circle cx="12" cy="12" r="3"/>
   </svg>
 `;
 
@@ -191,35 +407,81 @@ function isConfiguredUrl(url) {
   }
 }
 
+/* نص التصميم حسب اللغة الحالية */
+function tx(item) {
+  return item[currentLanguage] || item.ar;
+}
+
+function categoryLabel(item) {
+  const category = CATEGORIES[item.category];
+  return category ? (category[currentLanguage] || category.ar) : "";
+}
+
+function formatPrice(value) {
+  const number = Number(value);
+
+  if (!Number.isFinite(number) || number <= 0) return "";
+
+  return `${number.toLocaleString("en-US")} ${CONFIG.currency[currentLanguage] || CONFIG.currency.ar}`;
+}
+
+function priceText(item) {
+  return formatPrice(item.price);
+}
+
+function priceHTML(item) {
+  const price = priceText(item);
+  const old = formatPrice(item.oldPrice);
+
+  if (!price) {
+    return `<strong class="ask">${
+      currentLanguage === "en" ? "Ask for price" : "اسأل عن السعر"
+    }</strong>`;
+  }
+
+  return `
+    <strong><bdi>${price}</bdi></strong>
+    ${old ? `<del><bdi>${old}</bdi></del>` : ""}
+  `;
+}
+
 function renderTemplates() {
   if (!grid || !countLabel) return;
 
   const isEnglish = currentLanguage === "en";
 
+  const labels = isEnglish
+    ? {
+        price: "Price",
+        preview: "Preview",
+        order: "Order",
+        cta: "Live preview"
+      }
+    : {
+        price: "السعر",
+        preview: "شوف السايت",
+        order: "اطلب",
+        cta: "شوف المعاينة"
+      };
+
   grid.innerHTML = templates.map((item, index) => {
+    const d = tx(item);
     const ready = isConfiguredUrl(item.url);
+    const number = String(index + 1).padStart(2, "0");
 
-    const previewLabel = isEnglish
-      ? "View preview"
-      : "افتح المعاينة";
-
-    const orderLabel = isEnglish
-      ? "Order design"
-      : "اطلب التصميم";
-
-    const previewAria = isEnglish
-      ? `Open preview: ${item.title}`
-      : `افتح معاينة ${item.title}`;
+    const previewAttrs = ready
+      ? `data-preview="${item.id}" role="button" tabindex="0"
+         aria-label="${labels.preview}: ${d.title}"`
+      : "";
 
     return `
       <article class="template-card reveal"
+               data-id="${item.id}"
                data-category="${item.category}"
                style="transition-delay:${(index % 3) * 100}ms">
 
-        <div class="template-preview ${item.theme}">
-          <span class="preview-number">
-            ${item.number || String(index + 1).padStart(2, "0")}
-          </span>
+        <div class="template-preview ${item.theme}" ${previewAttrs}>
+          <span class="preview-number">${number}</span>
 
           <div class="preview-art">
             <span class="mini-brand">${item.miniBrand}</span>
@@ -227,35 +489,47 @@ function renderTemplates() {
             <h3>${item.previewTitle}</h3>
             <p>${item.previewCaption}</p>
           </div>
+
+          ${ready ? `<span class="preview-cta">${eyeIcon}${labels.cta}</span>` : ""}
         </div>
 
         <div class="card-content">
 
           <div class="card-topline">
-            <span class="category">${item.categoryName}</span>
+            <span class="category">${categoryLabel(item)}</span>
             <span class="card-index">
-              ${String(index + 1).padStart(2, "0")} /
+              ${number} /
               ${String(templates.length).padStart(2, "0")}
             </span>
           </div>
 
-          <h3>${item.title}</h3>
+          <h3>${d.title}</h3>
 
-          <p class="card-description">${item.description}</p>
+          <p class="card-description">${d.description}</p>
 
           <div class="card-footer">
-            <span class="card-type">${item.type}</span>
+            <div class="card-price">
+              <small>${labels.price}</small>
+              <div class="price-line">${priceHTML(item)}</div>
+            </div>
 
-            <a
-              href="${ready ? item.url : "#contact"}"
-              class="preview-link"
-              ${ready ? 'target="_blank" rel="noopener noreferrer"' : ""}
-              ${ready
-                ? `aria-label="${previewAria}"`
-                : `data-order="${item.id}"`}
-            >
-              ${ready ? previewLabel : orderLabel}
-              ${arrowIcon}
+            <span class="card-type">${d.type}</span>
+          </div>
+
+          <div class="card-actions ${ready ? "" : "single"}">
+            ${ready ? `
+              <button type="button" class="card-btn card-btn-preview"
+                      data-preview="${item.id}">
+                ${eyeIcon}
+                ${labels.preview}
+              </button>
+            ` : ""}
+
+            <a class="card-btn card-btn-order"
+               href="${waLink(buildOrderMessage(item))}"
+               target="_blank" rel="noopener noreferrer">
+              ${waIcon}
+              ${labels.order}
             </a>
           </div>
 
@@ -269,23 +543,6 @@ function renderTemplates() {
     : `${String(templates.length).padStart(2, "0")} تصميمات`;
 
   observeReveals(grid);
-
-  grid.querySelectorAll("[data-order]").forEach(link => {
-    link.addEventListener("click", event => {
-      event.preventDefault();
-
-      const item = templates.find(
-        template => template.id === link.dataset.order
-      );
-
-      if (item) {
-        openWhatsApp(
-          item.message || `عايز أستفسر عن ${item.title}`
-        );
-      }
-    });
-  });
-
   applyCurrentFilter();
 }
 
@@ -335,6 +592,15 @@ document.querySelectorAll(".filter-btn").forEach(button => {
    6) واتساب
    ===================================================== */
 
+function waLink(message) {
+  return (
+    "https://wa.me/" +
+    CONFIG.whatsappNumber +
+    "?text=" +
+    encodeURIComponent(message)
+  );
+}
+
 function openWhatsApp(message) {
   if (!/^\d{10,15}$/.test(CONFIG.whatsappNumber)) {
     alert(
@@ -346,13 +612,32 @@ function openWhatsApp(message) {
     return;
   }
 
-  const url =
-    "https://wa.me/" +
-    CONFIG.whatsappNumber +
-    "?text=" +
-    encodeURIComponent(message);
+  window.open(waLink(message), "_blank", "noopener,noreferrer");
+}
 
-  window.open(url, "_blank", "noopener,noreferrer");
+/* رسالة عامة (للزراير اللي مش مرتبطة بتصميم معين) */
+function generalMessage() {
+  return currentLanguage === "ar"
+    ? "عايز اعمل اوردر"
+    : "I want to order website";
+}
+
+/* رسالة الطلب التلقائية الخاصة بكل تصميم */
+function buildOrderMessage(item) {
+  const d = tx(item);
+  const number = String(templates.indexOf(item) + 1).padStart(2, "0");
+  const price = priceText(item);
+  const hasUrl = isConfiguredUrl(item.url);
+
+  if (currentLanguage === "en") {
+    return [
+      `I want to order ${d.title}`,
+    ].filter(Boolean).join("\n");
+  }
+
+  return [
+    `عايز اطلب ديزاين ${d.title}`,
+  ].filter(Boolean).join("\n");
 }
 
 const mainWhatsApp = document.getElementById("mainWhatsApp");
@@ -360,12 +645,7 @@ const mainWhatsApp = document.getElementById("mainWhatsApp");
 if (mainWhatsApp) {
   mainWhatsApp.addEventListener("click", event => {
     event.preventDefault();
-
-    openWhatsApp(
-      currentLanguage === "ar"
-        ? "أهلًا 4U celebrations، عايز أستفسر عن تصميم موقع لمناسبة خاصة"
-        : "Hello 4U celebrations, I'd like to ask about a custom occasion website"
-    );
+    openWhatsApp(generalMessage());
   });
 }
 
@@ -465,8 +745,13 @@ function observeReveals(root = document) {
     revealObserver = new IntersectionObserver((entries, observer) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
-          entry.target.classList.add("visible");
-          observer.unobserve(entry.target);
+          const target = entry.target;
+          target.classList.add("visible");
+          observer.unobserve(target);
+
+          if (target.style.transitionDelay) {
+            setTimeout(() => { target.style.transitionDelay = ""; }, 1100);
+          }
         }
       });
     }, {
@@ -537,6 +822,19 @@ if (glow && finePointer) {
 /* =====================================================
    11) تشغيل الصفحة
    ===================================================== */
+
+const statDesigns = document.getElementById("statDesigns");
+const statOccasions = document.getElementById("statOccasions");
+
+if (statDesigns) {
+  statDesigns.dataset.count = templates.length;
+  statDesigns.dataset.suffix = "";
+}
+
+if (statOccasions) {
+  statOccasions.dataset.count = Object.keys(CATEGORIES).length;
+  statOccasions.dataset.suffix = "";
+}
 
 renderTemplates();
 renderSocialLinks();
@@ -651,95 +949,10 @@ observeReveals();
 
 
   /* -----------------------------------------------------
-     ترجمة كروت التصميمات
+     كروت التصميمات بتتترجم من بيانات templates نفسها
      ----------------------------------------------------- */
 
-  const templateArabic = {
-    "birthday-girl": {
-      title: "عيد ميلاد بنوتة",
-      categoryName: "أعياد الميلاد",
-      description: "مفاجأة وردي رقيقة فيها عد تنازلي وهدية ورسالة وصور وموسيقى حسب التصميم.",
-      type: "مناسبة شخصية",
-      message: "عايز أطلب تصميم عيد ميلاد بنوتة"
-    },
-
-    anniversary: {
-      title: "ذكرى حب وجواز",
-      categoryName: "اعياد حب",
-      description: "تصميم رومانسي للذكرى السنوية أو عيد الجواز، برسالة وصور وتفاصيل خاصة.",
-      type: "ذكرى خاصة",
-      message: "عايز أطلب تصميم ذكرى حب أو عيد جواز"
-    },
-    
-    anniversaryy: {
-      title: "عيد حب",
-      categoryName: "اعياد حب",
-      description: "تصميم رومانسي للذكرى السنوية أو عيد الجواز، برسالة وصور وتفاصيل خاصة.",
-      type: "ذكرى خاصة",
-      message: "عايز أطلب تصميم ذكرى حب أو عيد جواز"
-    },
-
-    anniversaryyy: {
-      title: "فلانتاين",
-      categoryName: "اعياد حب",
-      description: "هديه فلانتاين هاديه وجواب برساله خاصه",
-      type: "ذكرى خاصة",
-      message: "عايز أطلب تصميم ذكرى حب أو عيد جواز"
-    },
-
-    graduation: {
-      title: "تخرج بنت",
-      categoryName: "الإنجازات",
-      description: "هديه لتخرج بنت, كتاب صفحاته عباره عن صورها ورسايل ليها من تخصبصك",
-      type: "إنجاز مهم",
-      message: "عايز أطلب تصميم تخرج أو نجاح"
-    },
-    graduationn: {
-      title: "تخرج ولد",
-      categoryName: "الإنجازات",
-      description: "هديه تخرج لولد, شريط من 0 ل 100 بيدل ع اتمام انجازاته ورسايل للاحتفال به",
-      type: "إنجاز مهم",
-      message: "عايز أطلب تصميم تخرج أو نجاح"
-    }
-  };
-
-  const templateEnglish = {
-    "birthday-girl": {
-      title: "Birthday for her",
-      categoryName: "Birthdays",
-      description: "A sweet pink surprise with a countdown, gift, message, photos, and music depending on the design.",
-      type: "Personal occasion",
-      message: "I'd like to order a birthday design for her"
-    },
-
-    anniversary: {
-      title: "Love & anniversary",
-      categoryName: "Love & memories",
-      description: "A romantic anniversary or wedding design with a personal message, photos, and meaningful details.",
-      type: "Special anniversary",
-      message: "I'd like to order an anniversary design"
-    },
-
-    graduation: {
-      title: "Graduation & success",
-      categoryName: "Achievements",
-      description: "A digital celebration for an achievement worth remembering, designed to capture pride and joy.",
-      type: "Important achievement",
-      message: "I'd like to order a graduation or success design"
-    }
-  };
-
   function translateDynamicCards() {
-    templates.forEach(item => {
-      const source = language === "en"
-        ? templateEnglish[item.id]
-        : templateArabic[item.id];
-
-      if (source) {
-        Object.assign(item, source);
-      }
-    });
-
     currentLanguage = language;
     renderTemplates();
   }
@@ -769,6 +982,8 @@ observeReveals();
     "أعياد الميلاد": "Birthdays",
     "اعياد حب": "Love & memories",
     "الإنجازات": "Achievements",
+    "مصالحه": "Reconciliation",
+    "اعترافات": "Confessions",
     "لسه في تصميمات جاية": "More designs are coming",
     "التفاصيل الصغيرة هي اللي": "The little details make the",
     "بتفرق": "difference",
@@ -793,6 +1008,7 @@ observeReveals();
     "ارجع لفوق ↑": "Back to top ↑",
     "مناسبة شخصية": "Personal occasion",
     "ذكرى خاصة": "Special anniversary",
+    "ذكرى مناسبة": "Special anniversary",
     "إنجاز مهم": "Important achievement",
     "افتح المعاينة": "View preview",
     "اطلب التصميم": "Order design"
@@ -1001,7 +1217,7 @@ observeReveals();
       const sectionDescriptions = [
         [
           ".section#templates .section-heading p",
-          "Explore the available designs and preview them yourself. Each design can be customized for your occasion."
+          "Browse the designs and preview them right here without leaving the page. Every design shows its price. Found one you like? Order it in one tap on WhatsApp."
         ],
         [
           ".section#features .section-heading p",
@@ -1036,7 +1252,9 @@ observeReveals();
         all: "All designs",
         birthday: "Birthdays",
         love: "Love & memories",
-        achievement: "Achievements"
+        achievement: "Achievements",
+        Reconciliation:"Reconciliation",
+        Confessions:"Love Confessions"
       };
 
       document.querySelectorAll(".filter-btn").forEach(btn => {
@@ -1063,7 +1281,7 @@ observeReveals();
         ],
         [
           ".section#templates .section-heading p",
-          "شوف التصميمات المتاحة وافتح المعاينة بنفسك وكل تصميم تقدر تبدأ منه وتخصصه على حسب مناسبتك"
+          "شوف التصميمات المتاحة وجرّب المعاينة بنفسك من غير ما تسيب الصفحة، وكل تصميم مكتوب عليه سعره. عجبك واحد؟ اطلبه بضغطة على واتساب"
         ],
         [
           ".section#features .section-heading p",
@@ -1121,7 +1339,9 @@ observeReveals();
         all: "كل التصميمات",
         birthday: "أعياد الميلاد",
         love: "اعياد حب",
-        achievement: "الإنجازات"
+        achievement: "الإنجازات",
+        Reconciliation:"مصالحه",
+        Confessions:"اعترافات"
       };
 
       document.querySelectorAll(".filter-btn").forEach(btn => {
@@ -1265,6 +1485,8 @@ if (lightLabel) {
       );
 
     localStorage.setItem("4u-language", language);
+
+    document.dispatchEvent(new CustomEvent("4u:languagechange"));
   }
 
 
@@ -2306,4 +2528,435 @@ if (lightLabel) {
   updatePurchasesLanguage();
   initializeLock();
 
+})();
+
+
+
+/* =====================================================
+   14) معاينة التصميمات جوه الموقع + زر الواتساب العائم
+   ===================================================== */
+
+(() => {
+  "use strict";
+
+  const gridEl = document.getElementById("templatesGrid");
+  if (!gridEl) return;
+
+  const UI = {
+    ar: {
+      float: "كلمنا على واتساب",
+      price: "السعر",
+      ask: "اسأل عن السعر",
+      order: "اطلب التصميم ده على واتساب",
+      close: "إغلاق المعاينة",
+      newTab: "افتح في صفحة جديدة",
+      prev: "التصميم السابق",
+      next: "التصميم التالي",
+      device: "تبديل حجم المعاينة (موبايل / كامل)",
+      loading: "جاري تحميل المعاينة...",
+      slow: "لو المعاينة اتأخرت أو مظهرتش، افتحها في صفحة جديدة بالزرار اللي فوق.",
+      dialog: "معاينة التصميم"
+    },
+    en: {
+      float: "Chat on WhatsApp",
+      price: "Price",
+      ask: "Ask for price",
+      order: "Order this design on WhatsApp",
+      close: "Close preview",
+      newTab: "Open in a new tab",
+      prev: "Previous design",
+      next: "Next design",
+      device: "Toggle preview size (phone / full)",
+      loading: "Loading preview...",
+      slow: "If the preview is slow or doesn't show, open it in a new tab with the button above.",
+      dialog: "Design preview"
+    }
+  };
+
+  const ui = key => UI[currentLanguage === "en" ? "en" : "ar"][key];
+
+  const svg = (paths, extra = "") => `
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>
+      ${paths}
+    </svg>
+  `;
+
+  const icons = {
+    close: svg('<path d="M18 6 6 18M6 6l12 12"/>'),
+    prev: svg('<path d="m15 18-6-6 6-6"/>'),
+    next: svg('<path d="m9 18 6-6-6-6"/>'),
+    newTab: svg('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'),
+    device: svg('<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>')
+  };
+
+  /* ---------- زر الواتساب العائم ---------- */
+
+  const floatBtn = document.createElement("a");
+  floatBtn.className = "wa-float";
+  floatBtn.target = "_blank";
+  floatBtn.rel = "noopener noreferrer";
+  floatBtn.innerHTML = `${waIcon}<span></span>`;
+  document.body.appendChild(floatBtn);
+
+  const floatLabel = floatBtn.querySelector("span");
+
+  let scrollTicking = false;
+
+  function updateFloatVisibility() {
+    if (scrollTicking) return;
+    scrollTicking = true;
+
+    requestAnimationFrame(() => {
+      floatBtn.classList.toggle("show", window.scrollY > 320);
+      scrollTicking = false;
+    });
+  }
+
+  window.addEventListener("scroll", updateFloatVisibility, { passive: true });
+  updateFloatVisibility();
+
+  /* ---------- نافذة المعاينة ---------- */
+
+  const modal = document.createElement("div");
+  modal.className = "pm";
+  modal.setAttribute("role", "dialog");
+  modal.setAttribute("aria-modal", "true");
+  modal.setAttribute("aria-hidden", "true");
+
+  modal.innerHTML = `
+    <div class="pm-backdrop" data-pm-close></div>
+
+    <div class="pm-sheet">
+
+      <div class="pm-top">
+        <button type="button" class="pm-icon-btn pm-close" data-pm-close>${icons.close}</button>
+
+        <div class="pm-info">
+          <strong class="pm-title"></strong>
+          <span class="pm-sub"></span>
+        </div>
+
+        <button type="button" class="pm-icon-btn pm-device" aria-pressed="true">${icons.device}</button>
+        <button type="button" class="pm-icon-btn pm-prev">${icons.prev}</button>
+        <button type="button" class="pm-icon-btn pm-next">${icons.next}</button>
+        <a class="pm-icon-btn pm-newtab" target="_blank" rel="noopener noreferrer">${icons.newTab}</a>
+      </div>
+
+      <div class="pm-stage phone">
+        <div class="pm-loader">
+          <span class="pm-spinner"></span>
+          <p class="pm-loader-text"></p>
+        </div>
+
+      </div>
+
+      <div class="pm-bottom">
+        <div class="pm-price">
+          <small></small>
+          <strong></strong>
+        </div>
+
+        <a class="pm-order" target="_blank" rel="noopener noreferrer">
+          ${waIcon}
+          <span></span>
+        </a>
+      </div>
+
+    </div>
+  `;
+
+  document.body.appendChild(modal);
+
+  const $ = selector => modal.querySelector(selector);
+
+  const els = {
+    title: $(".pm-title"),
+    sub: $(".pm-sub"),
+    close: $(".pm-close"),
+    device: $(".pm-device"),
+    prev: $(".pm-prev"),
+    next: $(".pm-next"),
+    newTab: $(".pm-newtab"),
+    stage: $(".pm-stage"),
+    loader: $(".pm-loader"),
+    loaderText: $(".pm-loader-text"),
+    priceLabel: $(".pm-price small"),
+    priceValue: $(".pm-price strong"),
+    order: $(".pm-order"),
+    orderLabel: $(".pm-order span")
+  };
+
+  let frame = null;
+  let currentId = null;
+  let lastTrigger = null;
+  let pushedByUs = false;
+  let slowTimer = null;
+
+  const findItem = id => templates.find(item => item.id === id);
+
+  function visibleIds() {
+    return [...gridEl.querySelectorAll(".template-card:not(.hidden)")]
+      .map(card => card.dataset.id)
+      .filter(id => {
+        const item = findItem(id);
+        return item && isConfiguredUrl(item.url);
+      });
+  }
+
+  function unmountFrame() {
+    if (frame) {
+      frame.remove();
+      frame = null;
+    }
+  }
+
+  function mountFrame(item) {
+    unmountFrame();
+
+    frame = document.createElement("iframe");
+    frame.className = "pm-frame";
+    frame.title = tx(item).title;
+    frame.setAttribute(
+      "allow",
+      "autoplay; fullscreen; clipboard-write; encrypted-media; picture-in-picture"
+    );
+    frame.setAttribute("allowfullscreen", "");
+    frame.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+
+    frame.addEventListener("load", () => {
+      clearTimeout(slowTimer);
+      slowTimer = null;
+      els.loader.classList.add("hidden");
+    });
+
+    frame.src = item.url;
+    els.stage.insertBefore(frame, els.loader);
+  }
+
+  function fillModal(item) {
+    const d = tx(item);
+    const price = priceText(item);
+
+    els.title.textContent = d.title;
+
+    if (item.note) {
+      els.sub.textContent = item.note[currentLanguage] || item.note.ar;
+      els.sub.classList.add("is-note");
+    } else {
+      els.sub.textContent = categoryLabel(item);
+      els.sub.classList.remove("is-note");
+    }
+
+    els.priceValue.textContent = price || ui("ask");
+    els.priceValue.classList.toggle("ask", !price);
+
+    els.order.href = waLink(buildOrderMessage(item));
+    els.newTab.href = item.url;
+
+    const many = visibleIds().length > 1;
+    els.prev.disabled = !many;
+    els.next.disabled = !many;
+  }
+
+  function applyUIText() {
+    floatLabel.textContent = ui("float");
+    floatBtn.href = waLink(generalMessage());
+    floatBtn.setAttribute("aria-label", ui("float"));
+
+    modal.setAttribute("aria-label", ui("dialog"));
+
+    [
+      [els.close, "close"],
+      [els.newTab, "newTab"],
+      [els.prev, "prev"],
+      [els.next, "next"],
+      [els.device, "device"]
+    ].forEach(([element, key]) => {
+      element.setAttribute("aria-label", ui(key));
+      element.title = ui(key);
+    });
+
+    els.priceLabel.textContent = ui("price");
+    els.orderLabel.textContent = ui("order");
+
+    if (!slowTimer) {
+      els.loaderText.textContent = ui("loading");
+    }
+
+    if (currentId) {
+      const item = findItem(currentId);
+      if (item) fillModal(item);
+    }
+  }
+
+  function openPreview(id, options = {}) {
+    const item = findItem(id);
+    if (!item || !isConfiguredUrl(item.url)) return;
+
+    const wasOpen = modal.classList.contains("open");
+
+    currentId = id;
+    fillModal(item);
+
+    /* تحميل الديزاين */
+    els.loader.classList.remove("hidden");
+    els.loaderText.textContent = ui("loading");
+
+    clearTimeout(slowTimer);
+    slowTimer = setTimeout(() => {
+      els.loaderText.textContent = ui("slow");
+    }, 10000);
+
+    mountFrame(item);
+
+    if (!wasOpen) {
+      lastTrigger = options.trigger || document.activeElement;
+
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+      document.body.classList.add("pm-lock");
+
+      els.close.focus({ preventScroll: true });
+    }
+
+    /* لينك المعاينة + زرار الرجوع في الموبايل */
+    if (!options.fromHistory) {
+      const hash = "#design-" + id;
+
+      if (!wasOpen) {
+        history.pushState({ fourUPreview: true }, "", hash);
+        pushedByUs = true;
+      } else {
+        history.replaceState({ fourUPreview: true }, "", hash);
+      }
+    }
+  }
+
+  function closePreview(options = {}) {
+    if (!modal.classList.contains("open")) {
+      pushedByUs = false;
+      return;
+    }
+
+    modal.classList.remove("open");
+    modal.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("pm-lock");
+
+    clearTimeout(slowTimer);
+    slowTimer = null;
+
+    /* إيقاف الصوت والتحميل */
+    unmountFrame();
+
+    currentId = null;
+
+    if (!options.fromHistory) {
+      if (pushedByUs) {
+        pushedByUs = false;
+        history.back();
+      } else if (/^#design-/.test(location.hash)) {
+        history.replaceState(null, "", location.pathname + location.search);
+      }
+    } else {
+      pushedByUs = false;
+    }
+
+    if (lastTrigger && typeof lastTrigger.focus === "function") {
+      lastTrigger.focus({ preventScroll: true });
+    }
+  }
+
+  function step(direction) {
+    const ids = visibleIds();
+    if (ids.length < 2) return;
+
+    let index = ids.indexOf(currentId);
+    if (index === -1) index = 0;
+
+    index = (index + direction + ids.length) % ids.length;
+    openPreview(ids[index]);
+  }
+
+  /* ---------- الأحداث ---------- */
+
+  gridEl.addEventListener("click", event => {
+    const trigger = event.target.closest("[data-preview]");
+    if (!trigger) return;
+
+    event.preventDefault();
+    openPreview(trigger.dataset.preview, { trigger });
+  });
+
+  gridEl.addEventListener("keydown", event => {
+    const target = event.target;
+
+    if (
+      (event.key === "Enter" || event.key === " ") &&
+      target.matches('[data-preview][role="button"]')
+    ) {
+      event.preventDefault();
+      target.click();
+    }
+  });
+
+  modal.addEventListener("click", event => {
+    if (event.target.closest("[data-pm-close]")) {
+      closePreview();
+    }
+  });
+
+  els.prev.addEventListener("click", () => step(-1));
+  els.next.addEventListener("click", () => step(1));
+
+  els.device.addEventListener("click", () => {
+    const isPhone = els.stage.classList.toggle("phone");
+    els.device.setAttribute("aria-pressed", String(isPhone));
+  });
+
+  document.addEventListener("keydown", event => {
+    if (!modal.classList.contains("open")) return;
+
+    if (event.key === "Escape") {
+      closePreview();
+    } else if (event.key === "ArrowLeft") {
+      step(document.documentElement.dir === "rtl" ? 1 : -1);
+    } else if (event.key === "ArrowRight") {
+      step(document.documentElement.dir === "rtl" ? -1 : 1);
+    }
+  });
+
+  function idFromHash() {
+    const match = location.hash.match(/^#design-(.+)$/);
+    if (!match) return null;
+
+    try {
+      return decodeURIComponent(match[1]);
+    } catch {
+      return null;
+    }
+  }
+
+  window.addEventListener("popstate", () => {
+    const id = idFromHash();
+
+    if (id && findItem(id)) {
+      openPreview(id, { fromHistory: true });
+    } else {
+      closePreview({ fromHistory: true });
+    }
+  });
+
+  document.addEventListener("4u:languagechange", applyUIText);
+
+  /* ---------- تشغيل ---------- */
+
+  applyUIText();
+
+  /* لو العميل فتح لينك تصميم معين: https://موقعك/#design-اسم-التصميم */
+  const initialId = idFromHash();
+
+  if (initialId && findItem(initialId)) {
+    openPreview(initialId, { fromHistory: true });
+  }
 })();
