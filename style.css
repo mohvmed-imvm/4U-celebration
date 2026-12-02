@@ -2152,3 +2152,112 @@ body {
 .hero {
   overflow-x: clip;
 }
+
+
+/* ---------- صور القوالب (بتظهر لما الكارت يبقى قدام العميل) ---------- */
+
+.preview-slides {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  opacity: 0;
+  transform: scale(1.06);
+  pointer-events: none;
+  transition: opacity .8s ease, transform 1.1s cubic-bezier(.2,.8,.2,1);
+}
+
+.preview-slides::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(10,6,18,.55), transparent 45%);
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.1);
+  transition: opacity 1s ease, transform 5s ease-out;
+}
+
+.slide.active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.template-preview.slides-on .preview-art {
+  opacity: 0;
+  filter: blur(6px);
+  transition: opacity .6s ease, filter .6s ease;
+}
+
+.template-preview.slides-on .preview-slides {
+  opacity: 1;
+  transform: none;
+}
+
+.preview-number {
+  z-index: 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preview-slides,
+  .slide {
+    transition: opacity .3s ease;
+    transform: none;
+  }
+}
+
+
+/* ---------- شريط NEW + نوت الكارت ---------- */
+
+.new-ribbon {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100px;
+  height: 100px;
+  overflow: hidden;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.new-ribbon span {
+  position: absolute;
+  top: 22px;
+  right: -32px;
+  width: 134px;
+  padding: 5px 0;
+  text-align: center;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, #ffdf8a, #f0a93c);
+  color: #3a2300;
+  font-family: 'Outfit', 'Cairo', sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2.5px;
+  box-shadow: 0 4px 14px rgba(0,0,0,.3);
+}
+
+.card-note {
+  margin: 0 0 16px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1px dashed rgba(232,209,155,.38);
+  background: rgba(232,209,155,.07);
+  color: var(--gold);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.8;
+}
+
+body.light-mode .card-note {
+  color: #9b6a14;
+  border-color: rgba(155,106,20,.4);
+  background: rgba(155,106,20,.07);
+}
