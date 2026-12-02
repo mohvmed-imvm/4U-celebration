@@ -1,6 +1,6 @@
 /* =====================================================
    1) إعدادات الموقع
-   ==================================================== */
+   ===================================================== */
 
 const CONFIG = {
   whatsappNumber: "201040275280",
@@ -52,6 +52,30 @@ const CATEGORIES = {
 };
 
 const templates = [
+  {
+    id: "birthday-boy",
+    category: "birthday",
+    price: 200,
+    oldPrice: 250,
+    isNew: true,
+    emoji: "🎂",
+    miniBrand: "HAPPY BIRTHDAY",
+    previewTitle: "It's your day",
+    previewCaption: "A little magic just for you",
+    theme: "theme-anniversary-4",
+    url: "https://mohvmed-imvm.github.io/Letter-Password/",
+    note: { ar: "باسوورد الموديل: 25112025", en: "Preview password: 25112025" },
+    ar: {
+      title: "Letter Password",
+      description: "ديزاين جواب رقيق، باسوورد، ورقه جواب فيها مسدج كبيره، اسمك واسمه، صور، اغنيه❤️",
+      type: "مناسبة شخصية"
+    },
+    en: {
+      title: "Letter Password",
+      description: "A gift with a countdown, a present, a message, photos, and music of your choice.",
+      type: "Personal occasion"
+    }
+  },
   {
     id: "birthday-boy",
     category: "birthday",
@@ -149,7 +173,7 @@ const templates = [
     previewCaption: "A little magic just for you",
     theme: "theme-birthday-boy",
     url: "https://mohvmed-imvm.github.io/Hazem-Manar/",
-    note: { ar: "باسوورد المعاينة: LOVE", en: "Preview password: LOVE" },
+    note: { ar: "باسوورد الموديل: LOVE", en: "Preview password: LOVE" },
     ar: {
       title: "Blue Call",
       description: "ديزاين فون، كول باسمك وصورتك، باسوورد، صور، مسدج، اغنيه❤️ (password:LOVE)",
@@ -171,7 +195,7 @@ const templates = [
     previewCaption: "A little magic just for you",
     theme: "theme-birthday-girl-2",
     url: "https://mohvmed-imvm.github.io/Ahmed-Amira/",
-    note: { ar: "باسوورد المعاينة: 1111", en: "Preview password: 1111" },
+    note: { ar: "باسوورد الموديل: 1111", en: "Preview password: 1111" },
     ar: {
       title: "Pink Call",
       description: "هدية كيوت ديزاين موبايل لازم ترد وتكتب الباسوورد عشان الجيفت تفتح. (password:1111)",
@@ -480,8 +504,11 @@ function renderTemplates() {
                data-category="${item.category}"
                style="transition-delay:${(index % 3) * 100}ms">
 
-        <div class="template-preview ${item.theme}" ${previewAttrs}>
+        <div class="template-preview ${item.theme}" ${previewAttrs}
+             data-slides="${slideFolder(item)}">
           <span class="preview-number">${number}</span>
+
+          ${item.isNew ? `<span class="new-ribbon" aria-label="NEW"><span>NEW</span></span>` : ""}
 
           <div class="preview-art">
             <span class="mini-brand">${item.miniBrand}</span>
@@ -489,6 +516,8 @@ function renderTemplates() {
             <h3>${item.previewTitle}</h3>
             <p>${item.previewCaption}</p>
           </div>
+
+          <div class="preview-slides" aria-hidden="true"></div>
 
           ${ready ? `<span class="preview-cta">${eyeIcon}${labels.cta}</span>` : ""}
         </div>
@@ -506,6 +535,8 @@ function renderTemplates() {
           <h3>${d.title}</h3>
 
           <p class="card-description">${d.description}</p>
+
+          ${item.note ? `<p class="card-note">${item.note[currentLanguage] || item.note.ar}</p>` : ""}
 
           <div class="card-footer">
             <div class="card-price">
@@ -544,6 +575,221 @@ function renderTemplates() {
 
   observeReveals(grid);
   applyCurrentFilter();
+  initCardSlides();
+}
+
+
+/* =====================================================
+   صور القوالب: تظهر وتتقلب تلقائي بمجرد ما الكارت يظهر كله على الشاشة (من غير هوفر)
+
+   - صور كل قالب بتتحط في فولدر جوه فولدر images
+   - اسم الفولدر = الاسم الإنجليزي للقالب (title.en) بحروف صغيرة
+     ومسافات بتتحول لشرطة:  Midnight -> images/midnight
+                            Blue Call -> images/blue-call
+   - أسماء الصور: 1 ثم 2 ثم 3 ... (jpg أو jpeg أو png أو webp) من غير حد أقصى ثابت
+     (الموقع بيكمل لحد أول رقم ناقص، فالأرقام لازم تكون ورا بعض، وحد أمان 40 صورة)
+   - لو القالب مفيهوش فولدر صور، بيفضل بالشكل القديم
+   - لو عايز فولدر باسم مختلف: ضيف في القالب imagesFolder: "images/اسم"
+   ===================================================== */
+
+const SLIDE_EXTS = ["jpg", "jpeg", "png", "webp", "JPG", "JPEG", "PNG", "WEBP"];
+const SLIDE_DELAY = 1500;
+const SLIDE_MAX = 40;
+const SLIDE_INTERVAL = 2000;
+
+const slideStates = new Map();
+let slidesObserver = null;
+
+function slideFolder(item) {
+  if (item.imagesFolder) return item.imagesFolder.replace(/\/+$/, "");
+
+  const name = String((item.en && item.en.title) || item.id || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+  return "images/" + name;
+}
+
+function getSlideState(folder) {
+  let state = slideStates.get(folder);
+  if (state) return state;
+
+  state = { urls: [] };
+
+  const exts = SLIDE_EXTS.slice();
+
+  const tryLoad = url => new Promise(resolve => {
+    const probe = new Image();
+    probe.onload = () => resolve(true);
+    probe.onerror = () => resolve(false);
+    probe.src = url;
+  });
+
+  let resolveFirst;
+  state.first = new Promise(resolve => { resolveFirst = resolve; });
+
+  let resolveDone;
+  state.done = new Promise(resolve => { resolveDone = resolve; });
+
+  (async () => {
+    let stoppedAt = SLIDE_MAX + 1;
+
+    for (let number = 1; number <= SLIDE_MAX; number++) {
+      let found = false;
+
+      for (let i = 0; i < exts.length; i++) {
+        const url = `${folder}/${number}.${exts[i]}`;
+
+        if (await tryLoad(url)) {
+          state.urls.push(url);
+
+          /* الامتداد اللي نجح بيتجرب الأول في الصور اللي بعدها */
+          if (i > 0) exts.unshift(exts.splice(i, 1)[0]);
+
+          found = true;
+          break;
+        }
+      }
+
+      if (number === 1) resolveFirst();
+
+      if (!found) {
+        stoppedAt = number;
+        break;
+      }
+    }
+
+    resolveFirst();
+    resolveDone(stoppedAt);
+  })();
+
+  slideStates.set(folder, state);
+  return state;
+}
+
+/* لو فتحت الموقع بالشكل ده: موقعك/?debug  هتلاقي على كل كارت كام صورة اتلقت */
+function reportSlides(folder, state, stoppedAt) {
+  document
+    .querySelectorAll(`.template-preview[data-slides="${folder}"]`)
+    .forEach(el => {
+      let tag = el.querySelector(".slides-debug");
+
+      if (!tag) {
+        tag = document.createElement("div");
+        tag.className = "slides-debug";
+        tag.style.cssText =
+          "position:absolute;z-index:9;left:8px;top:8px;max-width:calc(100% - 70px);" +
+          "padding:4px 8px;border-radius:8px;background:rgba(0,0,0,.78);color:#fff;" +
+          "font:11px/1.6 monospace;direction:ltr;text-align:left;pointer-events:none";
+        el.appendChild(tag);
+      }
+
+      tag.textContent =
+        `${folder}: found ${state.urls.length}` +
+        (stoppedAt <= SLIDE_MAX ? ` | no file named ${stoppedAt}` : "");
+    });
+}
+
+function initCardSlides() {
+  if (slidesObserver) {
+    slidesObserver.disconnect();
+    slidesObserver = null;
+  }
+
+  const previews = grid.querySelectorAll(".template-preview[data-slides]");
+
+  if (!previews.length || !("IntersectionObserver" in window)) return;
+
+  if (/[?&]debug\b/.test(location.search)) {
+    previews.forEach(el => {
+      const folder = el.dataset.slides;
+      const state = getSlideState(folder);
+      state.done.then(stoppedAt => reportSlides(folder, state, stoppedAt));
+    });
+  }
+
+  const stop = el => {
+    clearInterval(el._slideTimer);
+    el._slideTimer = null;
+  };
+
+  const end = el => {
+    el._inView = false;
+    clearTimeout(el._delayTimer);
+    stop(el);
+    el.classList.remove("slides-on");
+  };
+
+  const start = el => {
+    el._inView = true;
+
+    /* التحميل يبدأ فورًا، والظهور بعد تأخير ثانيتين */
+    const state = getSlideState(el.dataset.slides);
+
+    clearTimeout(el._delayTimer);
+
+    el._delayTimer = setTimeout(() => {
+      state.first.then(() => {
+        /* العميل مشي من قدام الكارت أو مفيش صور: نسيب الشكل القديم */
+        if (!el._inView || !state.urls.length) return;
+
+        const layer = el.querySelector(".preview-slides");
+        if (!layer) return;
+
+        /* بنضيف أي صور اتلقت لحد دلوقتي (الصور الجديدة بتتضاف لوحدها) */
+        const sync = () => {
+          for (let i = layer.children.length; i < state.urls.length; i++) {
+            const img = document.createElement("img");
+            img.className = "slide";
+            img.alt = "";
+            img.decoding = "async";
+            img.src = state.urls[i];
+            layer.appendChild(img);
+          }
+
+          return [...layer.children];
+        };
+
+        let imgs = sync();
+        let index = 0;
+
+        imgs.forEach((img, i) => img.classList.toggle("active", i === 0));
+        el.classList.add("slides-on");
+
+        stop(el);
+
+        el._slideTimer = setInterval(() => {
+          if (!el.isConnected) {
+            stop(el);
+            return;
+          }
+
+          imgs = sync();
+          if (imgs.length < 2) return;
+
+          index = (index + 1) % imgs.length;
+          imgs.forEach((img, i) => img.classList.toggle("active", i === index));
+        }, SLIDE_INTERVAL);
+      });
+    }, SLIDE_DELAY);
+  };
+
+  slidesObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      const el = entry.target;
+
+      if (entry.intersectionRatio >= 0.99) {
+        if (!el._inView) start(el);
+      } else if (entry.intersectionRatio < 0.5) {
+        if (el._inView) end(el);
+      }
+    });
+  }, {
+    threshold: [0, 0.5, 0.99]
+  });
+
+  previews.forEach(el => slidesObserver.observe(el));
 }
 
 
