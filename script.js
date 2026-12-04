@@ -53,7 +53,7 @@ const CATEGORIES = {
 
 const templates = [
   {
-    id: "birthday-boy",
+    id: "letter-password",
     category: "birthday",
     price: 200,
     oldPrice: 250,
@@ -72,7 +72,7 @@ const templates = [
     },
     en: {
       title: "Letter Password",
-      description: "A gift with a countdown, a present, a message, photos, and music of your choice.",
+      description: "A gentle letter design with a password screen, a long message, both your names, photos, and a song.",
       type: "Personal occasion"
     }
   },
@@ -116,7 +116,7 @@ const templates = [
     },
     en: {
       title: "Chat",
-      description: "A love-letter design: every tap reveals another word of the letter, along with your photos together.",
+      description: "A chat-style design with an open number of messages and photos, a voice note or a song, the date of the occasion, and a long message.",
       type: "Special occasion"
     }
   },
@@ -142,10 +142,9 @@ const templates = [
     }
   },
   {
-    id: "love-confession-letter",
+    id: "love-letter",
     category: "Confessions",
     price: 250,
-    oldPrice:200,
     emoji: "💍",
     miniBrand: "OUR STORY",
     previewTitle: "♡Love",
@@ -181,7 +180,7 @@ const templates = [
     },
     en: {
       title: "Blue Call",
-      description: "A gift with a countdown, a present, a message, photos, and music of your choice. (password:LOVE)",
+      description: "A phone-style gift: a call with your name and photo, a password, photos, a message, and a song. (password:LOVE)",
       type: "Personal occasion"
     }
   },
@@ -269,7 +268,7 @@ const templates = [
     },
     en: {
       title: "Pink Box",
-      description: "A sweet pink surprise with a countdown, a present, a message, photos, and music of your choice.",
+      description: "A calm pink design with a gift box, a message, and a song.",
       type: "Personal occasion"
     }
   },
@@ -290,7 +289,7 @@ const templates = [
     },
     en: {
       title: "Burgundy Box",
-      description: "A romantic design for an anniversary or wedding day, with a personal message, photos, and special details.",
+      description: "A calm burgundy design with a gift box, photos arranged as a bouquet, a message, and a song.",
       type: "Special anniversary"
     }
   },
@@ -311,7 +310,7 @@ const templates = [
     },
     en: {
       title: "Valentine Box",
-      description: "A calm Valentine's gift with a letter and a personal message.",
+      description: "A calm design with a gift box, photos arranged as a bouquet, a message, and a song.",
       type: "Special anniversary"
     }
   },
@@ -332,7 +331,7 @@ const templates = [
     },
     en: {
       title: "Valentine Letter",
-      description: "A romantic design for an anniversary or wedding day, with a personal message, photos, and special details.",
+      description: "A red letter design with a message inside the letter, a song, and photos.",
       type: "Special anniversary"
     }
   },
@@ -380,6 +379,27 @@ const templates = [
   }
 ];
 
+
+
+/* حماية: لو حطيت id مكرر بالغلط، الموقع بيغيره تلقائي عشان كل معاينة تفتح التصميم الصح */
+(function ensureUniqueIds() {
+  const seen = new Set();
+
+  templates.forEach(item => {
+    const base = item.id;
+    let id = base;
+    let n = 2;
+
+    while (seen.has(id)) id = base + "-" + n++;
+
+    if (id !== base) {
+      console.warn("[4U] id مكرر اتغير تلقائي:", base, "->", id);
+      item.id = id;
+    }
+
+    seen.add(id);
+  });
+})();
 
 
 /* =====================================================
