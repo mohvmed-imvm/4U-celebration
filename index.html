@@ -1,0 +1,407 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#100c1c">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="4U celebrations">
+  <meta property="og:description" content="متاح كل الديزاينز وتقدر تطلبها من الويب سايت وتشوف السايت بتاعك بنفسك من خلال 4U celebrations">
+  <meta property="og:image" content="https://mohvmed-imvm.github.io/4U-celebration/og.jpg" />
+  <meta property="og:url" content="https://mohvmed-imvm.github.io/4U-celebration/#templates" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%232a1b3a'/%3E%3Ctext x='32' y='42' font-size='28' font-weight='800' text-anchor='middle' fill='%23f4dfb0' font-family='Arial,sans-serif'%3E4U%3C/text%3E%3C/svg%3E">
+  <meta name="description" content="4U celebrations - مواقع هدايا رقمية مميزة لكل مناسبة، بتصميمات تفاعلية وذكريات لا تُنسى.">
+  <title>4U celebrations</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body id="top">
+
+  <div class="ambient one"></div>
+  <div class="ambient two"></div>
+  <div class="cursor-glow" id="cursorGlow"></div>
+
+  <!-- Header -->
+  <header class="header" id="header">
+    <div class="container header-inner">
+
+      <a href="#top" class="brand" aria-label="4U celebrations - الرئيسية">
+        <div class="brand-symbol">4U</div>
+        <div class="brand-name">
+          celebrations
+          <span>MAKE IT SPECIAL</span>
+        </div>
+      </a>
+
+<div class="settings-wrap">
+  <button
+    class="settings-btn"
+    id="settingsToggle"
+    type="button"
+    aria-label="Settings"
+    aria-expanded="false"
+    title="Settings"
+  >
+    <svg viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" stroke-width="1.7"
+         stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="m19.4 15 .1.1 1.4 1.1-1.5 2.6-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.9h-3l-.3-1.9a8 8 0 0 1-1.7-1l-1.7.7-1.5-2.6 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.5-2.6 1.7.7a8 8 0 0 1 1.7-1l.3-1.9h3l.3 1.9a8 8 0 0 1 1.7 1l1.7-.7 1.5 2.6-1.4 1.1a7 7 0 0 1 0 1.9Z"
+      transform="translate(-1 -1) scale(1.08)"/>
+    </svg>
+  </button>
+
+  <div class="settings-panel" id="settingsPanel">
+    <div class="settings-heading" data-setting-title>الإعدادات</div>
+
+    <label class="settings-label" data-language-label>لغة الموقع</label>
+    <div class="settings-options">
+      <button class="settings-option active" data-language="ar" type="button">العربية</button>
+      <button class="settings-option" data-language="en" type="button">English</button>
+    </div>
+
+    <label class="settings-label" data-theme-label>مظهر الموقع</label>
+    <div class="settings-options">
+      <button class="settings-option active" data-theme="dark" type="button">
+            <svg class="theme-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5a8.5 8.5 0 1 0 12 12Z"
+        fill="none" stroke="currentColor" stroke-width="1.8"
+        stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+        <span data-theme-dark-label>داكن</span>
+      </button>
+      <button class="settings-option" data-theme="light" type="button">
+        <svg class="theme-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="4" fill="none"
+        stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"
+        fill="none" stroke="currentColor" stroke-width="1.8"
+        stroke-linecap="round"/>
+    </svg>
+        <span data-theme-light-label>فاتح</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+      <nav class="nav" aria-label="القائمة الرئيسية">
+        <a href="#top">الرئيسية</a>
+        <a href="#pricing" data-en="Prices">الاضافات</a>
+        <a href="#templates">الديزاينز</a>
+        <a href="#faq" data-en="FAQ">أسئلة</a>
+        <a href="#how">طريقة الطلب</a>
+        <a href="#qr" data-en="QR code">كود QR</a>
+      </nav>
+
+      <a href="#contact" class="header-cta">
+        خلينا نبدأ
+        <span>↙</span>
+      </a>
+
+    </div>
+  </header>
+
+  <main>
+
+    <!-- Hero -->
+    <section class="container hero">
+
+      <div class="hero-content reveal-right">
+
+        <div class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          كل مناسبة تستاهل حاجة مختلفة
+        </div>
+
+        <h1>
+          مش مجرد هدية<br>
+          دي <span class="gradient-text">ذكرى بتعيش</span>
+        </h1>
+
+        <p class="hero-description" data-en="A gift website made for someone you love, with your message, photos and songs.">موقع هدية معمول مخصوص للي بتحبه، برسالتك وصوركم وأغانيكم.</p>
+        <p class="price-tag" data-en="Custom designs start from 300 EGP">اطلب دلوقتي واستلم اوردرك كمان ربع ساعه.</p>
+
+        <div class="hero-actions">
+          <a href="#templates" class="btn btn-primary">
+            شوف التصميمات
+            <span>↓</span>
+          </a>
+
+          <a href="#contact" class="btn btn-secondary">
+            <span>♡</span>
+            اعمل هديتك علي مزاجك
+          </a>
+        </div>
+
+        <p class="hero-note">
+          ✦ عيد ميلاد · ذكرى سنوية · تخرج · إنجازات ومناسبات خاصة
+        </p>
+
+      </div>
+
+      <div class="hero-visual reveal-left">
+
+        <div class="orbit"></div>
+        <div class="orbit orbit-two"></div>
+
+        <div class="showcase">
+          <div class="showcase-inner">
+
+            <span class="showcase-sparkle">✦</span>
+            <span class="showcase-kicker">A SPECIAL MOMENT</span>
+
+            <div class="showcase-cake">🎂</div>
+
+            <div class="showcase-title">Made for you</div>
+
+            <p class="showcase-caption">
+              A little website. A lifetime memory.
+            </p>
+
+            <span class="showcase-sparkle" style="margin-top:20px">♡</span>
+
+          </div>
+        </div>
+
+        <div class="floating-badge first">
+          <div class="badge-icon">✧</div>
+          <div class="badge-text">
+            <strong>تصميم مخصوص</strong>
+            <span>كل تفصيلة على ذوقك</span>
+          </div>
+        </div>
+
+        <div class="floating-badge second">
+          <div class="badge-icon">♡</div>
+          <div class="badge-text">
+            <strong>ذكرى مختلفة</strong>
+            <span>تستاهل تتفتح أكتر من مرة</span>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <section class="container section" id="pricing">
+      <div class="section-heading reveal"><div>
+        <h2 data-en="Prices and add-ons">الأسعار والإضافات</h2>
+        <p data-en="What each add-on costs">سعر كل إضافة</p>
+      </div></div>
+      <div class="price-box reveal">
+        <p class="price-base" data-en="Custom designs start from 300 EGP">الديزاين المخصوص بيبدأ من 300 ج.م</p>
+        <div class="addon"><span data-en="Password protection">باسوورد للموقع</span><b><bdi>+50</bdi></b></div>
+        <div class="addon"><span data-en="Extra photo">صورة زيادة</span><b><bdi>+15</bdi></b></div>
+        <div class="addon"><span data-en="Video">فيديو</span><b><bdi>+40</bdi></b></div>
+        <div class="addon"><span data-en="QR code">كود QR</span><b><bdi>+40</bdi></b></div>
+        <p class="price-note" data-en="Every design is editable. We can remove photos, songs or anything else you like.">كل الديزاينز قابلة للتعديل، نقدر نشيل صور أو أغاني أو أي حاجة حسب طلبك.</p>
+      </div>
+    </section>
+
+    <div class="container ad-slot" id="adTop"></div>
+
+    <!-- Templates -->
+    <section class="container section" id="templates">
+
+      <div class="section-heading reveal">
+        <div>
+          <div class="section-kicker">THE COLLECTION</div>
+          <h2>اختار <span class="gradient-text">ديزاينك</span></h2>
+          <p>
+            خد فكره واشتري بكره, شوف الديزاينز براحتك دوس علي شوف السايت, هيدخلك علي كل ديزاين تشوفه براحتك, <br>
+            عجبك ديزاين؟ <br>
+            دوس علي اطلب وهيدخلك ع الواتساب اوتوماتيك بمسدج جاهزه ابعتهالنا عشان نبدا نعملك الاوردر
+          </p>
+        </div>
+
+        <div class="section-count" id="templateCount">03 DESIGNS</div>
+      </div>
+
+      <div class="filters reveal" id="filters">
+        <button class="filter-btn active" data-filter="all">كل الديزاينز</button>
+        <button class="filter-btn" data-filter="birthday">أعياد الميلاد</button>
+        <button class="filter-btn" data-filter="love">اعياد حب</button>
+        <button class="filter-btn" data-filter="achievement">الإنجازات</button>
+        <button class="filter-btn" data-filter="Reconciliation">مصالحات</button>
+        <button class="filter-btn" data-filter="Confessions">اعترافات</button>
+      </div>
+
+      <div class="templates-grid" id="templatesGrid">
+
+        <!--
+          الكروت بتتولد تلقائيًا من مصفوفة templates في JavaScript تحت.
+          لإضافة تصميم جديد، أضف عنصرًا واحدًا هناك فقط.
+        -->
+
+      </div>
+
+      </section>
+
+    <!-- Features -->
+    <section class="container section" id="features">
+
+      <div class="section-heading reveal">
+        <div>
+          <div class="section-kicker">WHY 4U</div>
+          <h2>التفاصيل الصغيرة هي اللي<span class="gradient-text"> بتفرق</span></h2>
+          <p>مش بنقدم مجرد لينك، بنصمم تجربة رقمية متفصلة على المناسبة والشخص اللي هتفرحه</p>
+        </div>
+      </div>
+
+      <div class="features-grid">
+        <article class="feature reveal"><div class="feature-icon">⛉</div><h3 data-en="Full privacy">خصوصية كاملة</h3><p data-en="We don’t keep your photos or data. The site is deleted within 10 days.">صورك وكل الداتا بتاعتك ف مسؤوليتنا الكامله مفيش حاجه بتنزل ع السوشيال ميديا تخصك </p></article>
+        <article class="feature reveal"><div class="feature-icon">⊘</div><h3 data-en="No ads in your gift">هديتك من غير إعلانات</h3><p data-en="The gift website itself has no ads.">مفيش اعلانات هتزعجك وانت بتتفرج ع هديتك</p></article>
+        <article class="feature reveal"><div class="feature-icon">♡</div><h3 data-en="Your message and photos">هديتك شغاله مدي الحياه</h3><p data-en="A site that tells your story your way.">الويب سايت بيفضل شغال ع طول مش بيتمسح ابدا غير بطلب منك</p></article>
+        <article class="feature reveal"><div class="feature-icon">↗</div><h3 data-en="Easy to share">لينك سهل يتشارك</h3><p data-en="Send it on WhatsApp or anywhere.">ابعته على واتساب أو أي مكان.</p></article>
+        
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="container section" id="how">
+
+      <div class="section-heading reveal">
+        <div>
+          <div class="section-kicker">HOW IT WORKS</div>
+          <h2>من الفكرة لحد <span class="gradient-text">المفاجأة</span></h2>
+          <p>خطوات بسيطة عشان توصل لهدية مختلفة من غير تعقيد</p>
+        </div>
+      </div>
+
+      <div class="steps">
+
+        <article class="step reveal">
+          <h3>اختار الديزاين</h3>
+          <p>اتفرج على المعاينات واختار الشكل الأقرب للمناسبة اللي في بالك.</p>
+        </article>
+
+        <article class="step reveal">
+          <h3>ابعت التفاصيل</h3>
+          <p>كلمنا على واتساب عشان نتفق على الاسم والرسالة والصور وأي تعديلات.</p>
+        </article>
+
+        <article class="step reveal">
+          <h3>استلم رابط هديتك</h3>
+          <p>بعد الاتفاق على التفاصيل والسعر , تستلم رابط موقعك في نص ساعه وتقدر تشاركه.</p>
+        </article>
+
+      </div>
+
+    </section>
+
+    <section class="container section" id="qr">
+      <div class="price-box qr-box reveal">
+        <div class="qr-icon" aria-hidden="true">▦</div>
+        <h2 data-en="Your gift as a QR code">هديتك بكود QR</h2>
+        <p data-en="Print it on a card or gift box. One scan opens the website.">اطبعه على كارت أو علبة الهدية، ويتمسح بالموبايل يفتح الموقع على طول.</p>
+        <p class="price-base" data-en="QR code add-on: 40 EGP">إضافة كود QR بـ 40 ج.م</p>
+      </div>
+    </section>
+
+    <section class="container section" id="faq">
+      <h2 data-en="Common questions">أسئلة بتتكرر</h2>
+      <details class="faq"><summary data-en="How long does it take?">السايت بيجهز في قد إيه؟</summary><p data-en="Within half an hour after we agree on details and price.">اوردرك بيجهز خلال ربع ساعه من تاكيد الاوردر واستلام الداتا.</p></details>
+      <details class="faq"><summary data-en="Can I edit a design?">ينفع أعدل في الديزاين؟</summary><p data-en="Yes, we can remove or change photos, songs and text.">أيوه، نشيل أو نغير صور وأغاني وكلام حسب طلبك.</p></details>
+      <details class="faq"><summary data-en="How long does the site stay online?">الموقع بيفضل شغال قد إيه؟</summary><p data-en="It is deleted within 10 days, after which the link and QR code stop working.">سايتك بيفضل شغال ع طول مبيتقفلش ابدا غير بطلبك.</p></details>
+      <details class="faq"><summary data-en="How long does the site stay online?">السايت بتاعي بينزل ع البيدج بتاعتكو؟</summary><p data-en="It is deleted within 10 days, after which the link and QR code stop working.">لا كل الفيديوز اللي شوفتوها ع كل بيدجاتنا واللي ف الويب سايت بتاعنا مجرد موديلز فيك مفيهاش اي داتا تخص عملائنا.</p></details>
+    </section>
+
+    <!-- Contact -->
+    <section class="container contact-section" id="contact">
+
+      <div class="contact-banner reveal">
+
+        <div class="section-kicker" style="text-align:center">
+          LET'S CREATE SOMETHING SPECIAL
+        </div>
+
+        <h2>
+          عندك مناسبة في بالك؟<br>
+          <span class="gradient-text">يلا نعملها هدية </span>
+        </h2>
+
+        <p>
+          مش لاقي التصميم المناسب؟ عندك فكرة مختلفة؟
+          ابعتلنا على واتساب واحكيلنا عن المناسبة
+          ونشوف أنسب طريقة ننفذ بيها فكرتك
+        </p>
+
+        <div class="contact-actions">
+
+          <a href="https://wa.me/201114855608" class="btn whatsapp-btn" id="mainWhatsApp" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+              <path d="M20.5 11.8a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.4-4.9A8.4 8.4 0 1 1 20.5 11.8Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+              <path d="M8.4 7.8c.3-.5.6-.5.9-.5h.5c.2 0 .4.1.5.5l.7 1.6c.1.2.1.4-.1.6l-.6.7c-.2.2-.2.4-.1.6.5 1 1.3 1.8 2.3 2.3.2.1.4.1.6-.1l.8-.9c.2-.2.4-.2.6-.1l1.6.8c.3.1.4.3.4.5-.1.7-.4 1.4-.9 1.7-.5.4-1.2.6-2 .4-1.2-.3-2.6-1-4-2.4-1.4-1.4-2.1-2.8-2.3-4-.1-.7.2-1.3.5-1.7Z" fill="currentColor"/>
+            </svg>
+            كلمنا على واتساب
+          </a>
+
+          <a href="#templates" class="btn btn-secondary">
+            شوف الديزاينز تاني
+          </a>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- Social links -->
+    <section class="container social-section">
+
+      <h2 class="social-title reveal">خليك قريب من 4U</h2>
+      <p class="social-description reveal">
+        تابعنا وشوف أحدث التصميمات والأفكار الجديدة
+      </p>
+
+      <div class="social-links reveal" id="socialLinks">
+
+        <!-- الروابط والأيقونات بتتولد من JavaScript -->
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+
+      <div class="footer-brand">
+        <strong>4U</strong> celebrations
+      </div>
+
+      <p class="footer-note">
+        Made with ♡ for your special moments
+      </p>
+
+      <a href="#top" class="back-top">
+        ارجع لفوق ↑
+      </a>
+
+    </div>
+  </footer>
+
+<script src="extra.js"></script>
+<script src="script.js"></script>
+<!-- رسالة تغيير الرقم --><!--
+<div id="numNotice" style="position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:99999;padding:20px;font-family:'Segoe UI',Tahoma,sans-serif;direction:rtl;">
+  <div style="background:#fff;border-radius:20px;padding:26px 22px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3);">
+    <div style="font-size:42px;">📢</div>
+    <h3 style="margin:10px 0 8px;color:#222;font-size:20px;">تنبيه هام</h3>
+    <p style="color:#555;line-height:1.8;font-size:15px;margin:0 0 16px;">
+      الرقم القديم اتوقف مؤقتًا.<br>
+      للطلب والتواصل كلمونا على الرقم الجديد:
+    </p>
+    <div style="font-size:22px;font-weight:bold;color:#111;letter-spacing:1px;direction:ltr;margin-bottom:16px;">01114855608</div>
+    <a href="https://wa.me/201114855608" style="display:block;background:#25D366;color:#fff;padding:13px;border-radius:12px;text-decoration:none;font-weight:bold;margin-bottom:10px;">كلمنا على واتساب</a>
+    <button onclick="document.getElementById('numNotice').remove()" style="background:none;border:none;color:#888;font-size:14px;cursor:pointer;padding:6px;">كمل وشوف الموقع</button>
+  </div>
+</div>-->
+</body>
+</html>
