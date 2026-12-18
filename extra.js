@@ -16,52 +16,72 @@ const toNumber = text => Number(String(text)
   .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
   .replace(/[^\d]/g, ''));
 
+/* معلومات كل ديزاين: بتتقري من وصفه في script.js (أو من freePhotos / passwordIncluded لو كتبتهم) */
+function designInfo(text) {
+  const list = (typeof templates !== 'undefined' ? templates : [])
+    .filter(t => [t.ar.title, t.en.title].some(n => n && text.includes(n)))
+    .sort((a, b) => b.en.title.length - a.en.title.length);
+  const d = list[0] ? list[0].ar.description : '';
+  const m = d.match(/(\d+)\s*صور/);
+  const item = list[0] || {};
+  return {
+    free: item.freePhotos ?? (m ? Number(m[1]) : null),
+    pass: item.passwordIncluded ?? d.includes('باسوورد')
+  };
+}
+
 function openCart(title, base) {
   const en = document.documentElement.lang === 'en';
   const t = (ar, eng) => (en ? eng : ar);
-  const check = (id, label, price, on) =>
-    `<label class="addon"><input type="checkbox" id="${id}" ${on ? 'checked' : ''}><span>${label}</span>${price ? `<b><bdi>+${price}</bdi></b>` : ''}</label>`;
+  const cur = t(' ج.م', ' EGP');
+  const { free, pass } = designInfo(title);
+  const row = (id, label, price, on) =>
+    `<label class="c-row"><span>${label}</span>${price ? `<em>${price}</em>` : ''}<input type="checkbox" id="${id}" ${on ? 'checked' : ''}></label>`;
 
   dlg.innerHTML = `
-    <button type="button" class="cart-close" aria-label="${t('إغلاق', 'Close')}">✕</button>
-    <h3></h3>
-    ${check('cPhotos', t('عايز صور زياده', 'Include photos'), 0, true)}
-    <div class="addon" id="cExtraRow"><span>${t('الصورة بـ 15', 'Extra photos (15 each)')}</span>
-      <div class="stepper"><button type="button" data-step="-1">−</button><output id="cExtra">0</output><button type="button" data-step="1">+</button></div></div>
-    ${check('cSong', t('عايز أغنية', 'Include a song'), 0, true)}
-    ${check('cPass', t('باسوورد للموقع', 'Password'), 50)}
-    ${check('cVideo', t('فيديو', 'Video'), 40)}
-    ${check('cQr', t('كود QR', 'QR code'), 40)}
-    <textarea id="cNotes" rows="2" placeholder="${t('أي كومنت تاني؟', 'Any other changes?')}"></textarea>
-    <div class="price-total"><span>${t('الإجمالي', 'Total')}</span><strong><bdi id="cTotal"></bdi></strong></div>
-    <button type="button" class="btn btn-primary" id="cSend">${t('اكد الاوردر', 'Send order on WhatsApp')}</button>`;
+    <header class="c-head">
+      <div><h3></h3><small>${t('السعر يبدأ من', 'Starts from')} ${base}${cur}</small></div>
+      <button type="button" class="cart-close" aria-label="${t('إغلاق', 'Close')}">✕</button>
+    </header>
+    <div class="c-body">
+      ${free === null ? '' : `<div class="c-row">
+        <div><span>${t('عدد الصور', 'Photos')}</span><small>${t(`فيه ${free} مجانًا، والزيادة بـ 15 للصورة`, `${free} included, then 15 each`)}</small></div>
+        <div class="stepper"><button type="button" data-step="-1">−</button><output id="cPhotos">${free}</output><button type="button" data-step="1">+</button></div>
+      </div>`}
+      ${row('cSong', t('أغنية', 'Song'), '', true)}
+      ${row('cPass', t('باسوورد', 'Password'), pass ? t('مجاني', 'Free') : '+50')}
+      ${row('cVideo', t('فيديو', 'Video'), '+40')}
+      ${row('cQr', t('كود QR', 'QR code'), '+40')}
+      <textarea id="cNotes" rows="2" placeholder="${t('أي ملاحظة تانية؟', 'Any notes?')}"></textarea>
+    </div>
+    <footer class="c-foot">
+      <div class="c-total"><span>${t('الإجمالي', 'Total')}</span><strong id="cTotal"></strong></div>
+      <button type="button" class="btn btn-primary" id="cSend">${t('أكّد الأوردر', 'Send order on WhatsApp')}</button>
+    </footer>`;
   dlg.querySelector('h3').textContent = title;
 
   const $ = id => dlg.querySelector('#' + id);
-  const extra = () => ($('cPhotos').checked ? Number($('cExtra').value) : 0);
-  const paid = [['cPass', 50, t('باسوورد', 'Password')], ['cVideo', 40, t('فيديو', 'Video')], ['cQr', 40, t('كود QR', 'QR code')]];
+  const photos = () => (free === null ? 0 : Number($('cPhotos').textContent));
+  const extra = () => Math.max(0, photos() - (free || 0));
+  const paid = [['cPass', pass ? 0 : 50, t('باسوورد', 'Password')], ['cVideo', 40, t('فيديو', 'Video')], ['cQr', 40, t('كود QR', 'QR code')]];
   const total = () => paid.reduce((sum, [id, p]) => sum + ($(id).checked ? p : 0), base + extra() * 15);
-  const money = () => total() + t(' ج.م', ' EGP');
-  const update = () => {
-    $('cExtraRow').hidden = !$('cPhotos').checked;
-    $('cTotal').textContent = money();
-  };
+  const money = () => total() + cur;
+  const update = () => { $('cTotal').textContent = money(); };
 
   dlg.oninput = update;
   dlg.onclick = e => {
     if (e.target === dlg || e.target.closest('.cart-close')) return dlg.close();
     const step = e.target.dataset.step;
     if (step) {
-      $('cExtra').value = Math.min(50, Math.max(0, Number($('cExtra').value) + Number(step)));
+      $('cPhotos').textContent = Math.min(40, Math.max(0, photos() + Number(step)));
       update();
     }
     if (e.target.id === 'cSend') {
       const yes = v => (v ? t('أيوه', 'Yes') : t('لأ', 'No'));
       const lines = [title,
-        `${t('صور', 'Photos')}: ${yes($('cPhotos').checked)}`,
-        extra() ? `${t('صور زيادة', 'Extra photos')}: ${extra()}` : '',
+        free === null ? '' : `${t('الصور', 'Photos')}: ${photos()}${extra() ? ` (${t('زيادة', 'extra')}: ${extra()})` : ''}`,
         `${t('أغنية', 'Song')}: ${yes($('cSong').checked)}`,
-        ...paid.filter(([id]) => $(id).checked).map(([, p, name]) => `${name} (+${p})`),
+        ...paid.filter(([id]) => $(id).checked).map(([, p, name]) => (p ? `${name} (+${p})` : name)),
         $('cNotes').value.trim() ? `${t('ملاحظات', 'Notes')}: ${$('cNotes').value.trim()}` : '',
         `${t('الإجمالي', 'Total')}: ${money()}`];
       openWhatsApp(lines.filter(Boolean).join('\n'));
