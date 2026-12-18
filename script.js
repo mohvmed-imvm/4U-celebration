@@ -53,11 +53,56 @@ const CATEGORIES = {
 
 const templates = [
   {
+    id: "cake",
+    isNew: true,
+    category: "birthday",
+    price: 250,
+    oldPrice: 300,
+    emoji: "🎂",
+    miniBrand: "HAPPY BIRTHDAY",
+    previewTitle: "Make a wish",
+    previewCaption: "A little magic just for you",
+    theme: "theme-anniversary-4",
+    url: "https://mohvmed-imvm.github.io/Cake/",
+    ar: {
+      title: "Cake",
+      description: "ديزاين رومانتيك بيرجندي، بصمه، عد تنازلي فيه اسم صاحب العيد ميلاد، كتاب فيه صوركو ومسدج عايز تقولها لصاحب العيد ميلاد، صور ع شكل قلب، صور تقلبها زي الالبوم، تورته وفيها شمع وبيظهر وراها بلالين وصوره بتحبوها❤️<br> الديزاين فيه 3 صور مجانيين",
+      type: "مناسبة شخصية"
+    },
+    en: {
+      title: "Cake",
+      description: "A birthday cake design: press and hold, swipe through the photos, and open a book with your message and a song.",
+      type: "Personal occasion"
+    }
+  },
+  {
+    id: "new-year",
+    isNew: true,
+    category: "love",
+    price: 250,
+    oldPrice: 300,
+    emoji: "❄️",
+    miniBrand: "NEW YEAR",
+    previewTitle: "Happy New Year",
+    previewCaption: "Every moment means something",
+    theme: "theme-anniversary-5",
+    url: "https://mohvmed-imvm.github.io/New-Year-1/",
+    note: { ar: "باسوورد الموديل: 1234", en: "Preview password: 1234" },
+    ar: {
+      title: "New Year",
+      description: "ديزاين لراس السنه هادي، باسوورد، اغنيه، مسدج كبيره، صور ع شكل شجره كريسماس، صور بالشهر، تاريخ معرفتكو ببعض لحد راس السنه❤️<br> الديزاين فيه 3 صور مجانيين",
+      type: "مناسبة خاصة"
+    },
+    en: {
+      title: "New Year",
+      description: "A snowy New Year design with a countdown, gift boxes that open into letters, each with its own song, and a final message on a rolled paper.",
+      type: "Special occasion"
+    }
+  },
+  {
     id: "letter-password",
     category: "birthday",
-    price: 200,
-    oldPrice: 250,
-    isNew: true,
+    price: 250,
     emoji: "🎂",
     miniBrand: "HAPPY BIRTHDAY",
     previewTitle: "It's your day",
