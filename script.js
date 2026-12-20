@@ -65,6 +65,7 @@ const templates = [
     previewCaption: "A little magic just for you",
     theme: "theme-anniversary-5",
     url: "https://mohvmed-imvm.github.io/Secure-Message/",
+    note: { ar: "باسوورد الموديل: 1234", en: "Preview password: 1234" },
     ar: {
       title: "Secure Message",
       description: "ديزاين بينك كيوت، باسوورد، بصمه، جواب، مسدج كبيره، صور، اغنيه، تورته فيها شمع بيطفي ع شكل قلوب❤️<br> الديزاين فيه 3 صور مجانيين",
