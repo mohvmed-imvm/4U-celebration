@@ -44,6 +44,7 @@ const CONFIG = {
 */
 
 const CATEGORIES = {
+  Newyear:        { ar: "رأس السنة", en: "New Year" },
   birthday:       { ar: "أعياد الميلاد", en: "Birthdays" },
   love:           { ar: "اعياد حب",      en: "Love & memories" },
   achievement:    { ar: "الإنجازات",     en: "Achievements" },
@@ -53,9 +54,32 @@ const CATEGORIES = {
 
 const templates = [
   {
+    id: "secure-message",
+    isNew: true,
+    category: "Newyear",
+    price: 200,
+    oldPrice: 250,
+    emoji: "🎂",
+    miniBrand: "HAPPY BIRTHDAY",
+    previewTitle: "Make a wish",
+    previewCaption: "A little magic just for you",
+    theme: "theme-anniversary-5",
+    url: "https://mohvmed-imvm.github.io/Secure-Message/",
+    ar: {
+      title: "Secure Message",
+      description: "ديزاين بينك كيوت، باسوورد، بصمه، جواب، مسدج كبيره، صور، اغنيه، تورته فيها شمع بيطفي ع شكل قلوب❤️<br> الديزاين فيه 3 صور مجانيين",
+      type: "مناسبة شخصية"
+    },
+    en: {
+      title: "Secure Message",
+      description: "A birthday cake design: press and hold, swipe through the photos, and open a book with your message and a song.",
+      type: "Personal occasion"
+    }
+  },
+  {
     id: "cake",
     isNew: true,
-    category: "birthday",
+    category: "Newyear",
     price: 250,
     oldPrice: 300,
     emoji: "🎂",
@@ -78,7 +102,7 @@ const templates = [
   {
     id: "new-year",
     isNew: true,
-    category: "love",
+    category: "Newyear",
     price: 250,
     oldPrice: 300,
     emoji: "❄️",
@@ -1288,6 +1312,7 @@ observeReveals();
     "اختار الهدية اللي": "Choose the gift that",
     "تناسبك": "suits you",
     "كل الديزاينز": "All designs",
+    "رأس السنة": "New Year",
     "أعياد الميلاد": "Birthdays",
     "اعياد حب": "Love & memories",
     "الإنجازات": "Achievements",
@@ -1559,6 +1584,7 @@ observeReveals();
 
       const filters = {
         all: "All designs",
+        Newyear: "New Year",
         birthday: "Birthdays",
         love: "Love & memories",
         achievement: "Achievements",
@@ -1646,6 +1672,7 @@ observeReveals();
 
       const filters = {
         all: "كل الديزاينز",
+        Newyear: "رأس السنة",
         birthday: "أعياد الميلاد",
         love: "اعياد حب",
         achievement: "الإنجازات",
