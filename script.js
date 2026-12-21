@@ -1745,25 +1745,6 @@ if (lightLabel) {
       btn.classList.toggle("active", btn.dataset.language === language);
     });
 
-    document.querySelectorAll(".nav a").forEach((link, i) => {
-      const arabicNav = [
-        "الرئيسية",
-        "التصميمات",
-        "الديزاينز",
-        "طريقة الطلب"
-      ];
-
-      const englishNav = [
-        "Home",
-        "Designs",
-        "Features",
-        "How to order"
-      ];
-
-      link.textContent = isEnglish
-        ? (englishNav[i] || link.textContent)
-        : (arabicNav[i] || link.textContent);
-    });
 
     const headerCTA = document.querySelector(".header-cta");
 
