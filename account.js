@@ -1,0 +1,438 @@
+/* حساب العميل + صفحة مشترياتي - 4U celebrations */
+(() => {
+  const SB_URL = 'https://dgnigcvomzhpdfzccbem.supabase.co';
+  const SB_KEY = 'sb_publishable_T74_kXAmaMD9sv08ux4yFA_lM90nzpr';
+  const isEn = () => document.documentElement.lang === 'en';
+  const t = (ar, en) => (isEn() ? en : ar);
+  const onOrdersPage = () => !!document.getElementById('myOrders');
+  // أيقونة هدية بخط واحد ولون واحد (بتاخد لون الموقع)
+  const gift = size => {
+    const s = document.createElement('span'); s.className = 'gi';
+    s.innerHTML = `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8"/><path d="M12 8C10.5 4 6 4 7 7c.6 1.8 3.5 1 5 1Zm0 0c1.5-4 6-4 5-1-.6 1.8-3.5 1-5 1Z"/></svg>`;
+    return s;
+  };
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+  let db = null, user = null, token = null, orders = null, loadError = false, ready = false;
+
+  const css = document.createElement('style');
+  css.textContent = `
+.header-actions{display:flex;gap:8px;align-items:center}
+.login-cta,.orders-cta{gap:8px;padding:12px 22px;font-size:14px;font-weight:800;font-family:inherit;cursor:pointer;white-space:nowrap}
+.login-cta{min-width:160px}
+.orders-cta{background:transparent}
+.login-cta svg,.orders-cta svg{flex:none}
+@media (max-width:620px){.login-cta,.orders-cta{min-width:0;padding:9px 12px;font-size:12px}.header-actions{gap:6px}}
+@media (max-width:430px){.login-cta svg,.orders-cta svg{display:none}}
+.acct{width:min(380px,calc(100% - 32px))}
+.acct input{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:16px}
+.acct input:focus{outline:none;border-color:var(--pink)}
+.a-note{margin-bottom:14px;padding:11px 13px;border-radius:12px;border:1px solid var(--pink);background:rgba(255,142,203,.1);font-size:13px;line-height:1.7}
+.a-field{position:relative;margin-top:14px}
+.a-field label{display:block;font-size:12px;color:var(--muted)}
+.a-field.bad input{border-color:#ff7a7a}
+.a-wrap{position:relative;margin-top:6px}
+.a-wrap input{margin-top:0}
+.a-field.pw input{padding-right:46px}
+.a-eye{position:absolute;right:6px;left:auto;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;background:none;color:var(--muted);font-size:17px;cursor:pointer}
+.f-err{margin-top:6px;color:#ff7a7a;font-size:12px;line-height:1.7}
+.f-err button{margin-inline-start:4px;padding:0;border:0;background:none;color:var(--pink);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.a-fail{margin-top:14px;padding:10px 12px;border-radius:12px;border:1px solid #ff7a7a;background:rgba(255,122,122,.1);color:#ff7a7a;font-size:13px;line-height:1.7}
+.a-fail button{padding:0;border:0;background:none;color:var(--pink);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.a-hint{margin-top:6px;font-size:12px;color:var(--muted)}
+.a-toast{position:fixed;z-index:1200;bottom:24px;inset-inline:16px;max-width:360px;margin-inline:auto;padding:13px 16px;border-radius:14px;background:var(--bg2);border:1px solid var(--pink);color:var(--text);text-align:center;font-size:14px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.acct .tabs{display:flex;gap:8px}
+.acct .tabs button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--text);font:inherit;cursor:pointer}
+.acct .tabs button[aria-pressed=true]{border-color:var(--pink);color:var(--pink)}
+.acct .go{width:100%;margin-top:12px}
+.acct .skip{display:block;margin:10px auto 0;background:none;border:0;color:var(--muted);font:inherit;text-decoration:underline;cursor:pointer}
+.acct-hint{margin-top:10px;font-size:13px;color:var(--muted)}
+.acct-hint button{margin-inline-start:6px;background:none;border:0;color:var(--pink);font:inherit;text-decoration:underline;cursor:pointer}
+/* صفحة مشترياتي */
+.o-hello{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}
+.o-hello h2{margin:0;font-size:20px}
+.o-hello small{display:block;margin-top:4px;color:var(--muted);direction:ltr;text-align:start;overflow-wrap:anywhere}
+.o-link{background:none;border:0;color:var(--pink);font:inherit;text-decoration:underline;cursor:pointer;flex:none}
+.o-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.o-stat{padding:14px 8px;text-align:center;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.o-stat strong{display:block;font-size:24px;color:var(--pink)}
+.o-stat span{font-size:12px;color:var(--muted)}
+.o-btn{display:inline-block;padding:13px 28px;border:0;border-radius:30px;background:var(--pink);color:#1b1429;font:inherit;font-weight:800;text-decoration:none;cursor:pointer}
+.o-empty{padding:40px 20px;text-align:center;border:1px dashed var(--line);border-radius:22px;background:var(--card)}
+.gi{display:inline-block;vertical-align:-3px;margin-inline-end:6px;color:var(--pink)}
+.o-ico .gi{margin:0;vertical-align:0}
+.o-ico{font-size:52px;line-height:1.2}
+.o-empty h2{margin:10px 0 6px;font-size:20px}
+.o-empty p{margin:0 0 18px;color:var(--muted);line-height:1.8}
+.o-row{margin-top:14px;padding:18px;border:1px solid var(--line);border-radius:20px;background:var(--card)}
+.o-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.o-name{font-weight:800;font-size:16px}
+.o-date{margin-top:3px;font-size:12px;color:var(--muted)}
+.o-badge{flex:none;padding:4px 12px;border-radius:20px;border:1px solid var(--pink);color:var(--pink);font-size:12px;font-weight:700}
+.o-badge.done{border-color:#4cd18a;color:#4cd18a}
+.o-badge.bad{border-color:#ff7a7a;color:#ff7a7a}
+.o-steps{display:flex;margin:18px 0 8px}
+.o-st{flex:1;position:relative;text-align:center;font-size:11px;color:var(--muted)}
+.o-st i{position:relative;z-index:1;display:block;width:24px;height:24px;margin:0 auto 6px;border-radius:50%;border:2px solid var(--line);background:var(--bg2);font-style:normal;font-size:12px;line-height:20px}
+.o-st+.o-st::before{content:'';position:absolute;top:11px;inset-inline-start:-50%;width:100%;height:2px;background:var(--line)}
+.o-st.done,.o-st.active{color:var(--text)}
+.o-st.done i{background:var(--pink);border-color:var(--pink);color:#1b1429}
+.o-st.active i{border-color:var(--pink);animation:oPulse 1.4s ease-in-out infinite}
+.o-st.done::before,.o-st.active::before{background:var(--pink)}
+@keyframes oPulse{50%{box-shadow:0 0 0 6px rgba(255,142,203,.25)}}
+@media (prefers-reduced-motion:reduce){.o-st.active i{animation:none}}
+.o-done{margin-top:14px;padding:14px;border-radius:14px;border:1px solid #4cd18a;background:rgba(76,209,138,.08)}
+.o-done h4{margin:0 0 8px;font-size:15px}
+.o-done .rw{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:14px}
+.o-done .rw span{color:var(--muted)}
+.o-done .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.o-done .o-btn{padding:10px 20px;font-size:14px}
+.o-done .o-ghost{padding:10px 18px;border:1px solid var(--line);border-radius:30px;background:none;color:var(--text);font:inherit;font-size:14px;cursor:pointer}
+.o-det{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);white-space:pre-line;line-height:1.8;font-size:14px;color:var(--muted)}
+.o-total{margin-top:10px;font-weight:800}
+.o-msg{padding:20px;text-align:center;color:var(--muted)}
+/* رسالة جاري التجهيز */
+.o-banner{position:fixed;z-index:900;top:86px;inset-inline:12px;max-width:460px;margin-inline:auto;display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;border:1px solid var(--pink);background:var(--bg2);color:var(--text);box-shadow:0 12px 40px rgba(0,0,0,.35);font-size:14px;line-height:1.6}
+.o-banner b{display:block}
+.o-banner a{flex:none;color:#1b1429;background:var(--pink);padding:8px 14px;border-radius:20px;font-weight:800;text-decoration:none}
+.o-banner button{flex:none;background:none;border:0;color:var(--muted);font-size:16px;cursor:pointer}`;
+  document.head.append(css);
+
+  /* ---------- الزراير اللي فوق ---------- */
+  const hb = document.getElementById('loginBtn');
+  const ob = document.getElementById('ordersBtn');
+  if (hb) hb.onclick = () => { if (user) openLogout(); else openLogin({ mode: 'up' }); };
+  if (ob) ob.onclick = () => {
+    if (user) location.href = 'orders.html';
+    else openLogin({ mode: 'in', note: t('لازم تسجّل دخول الأول عشان تشوف أوردراتك اللي اشتريتها.', 'Please log in first to see the orders you purchased.') });
+  };
+  function renderHeaderBtn() {
+    if (hb) hb.querySelector('span').textContent = user ? t('تسجيل الخروج', 'Log out') : t('تسجيل الدخول', 'Log in');
+    if (ob) ob.querySelector('span').textContent = t('مشترياتي', 'My orders');
+  }
+  function toast(text) {
+    const n = el('div', 'a-toast', text); n.setAttribute('role', 'status'); document.body.append(n);
+    setTimeout(() => n.remove(), 3200);
+  }
+
+  /* ---------- نافذة الدخول / الحساب الجديد ---------- */
+  const dlg = document.createElement('dialog');
+  dlg.className = 'cart acct';
+  document.body.append(dlg);
+  let mode = 'up', skippable = false, note = '', mail = '';
+
+  const TYPOS = { 'gmial.com': 'gmail.com', 'gamil.com': 'gmail.com', 'gmail.con': 'gmail.com', 'gmail.co': 'gmail.com', 'gmaill.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gnail.com': 'gmail.com', 'gmail.cm': 'gmail.com', 'hotmial.com': 'hotmail.com', 'hotmail.con': 'hotmail.com', 'yaho.com': 'yahoo.com', 'yahoo.con': 'yahoo.com', 'outlok.com': 'outlook.com', 'outlook.con': 'outlook.com', 'icloud.con': 'icloud.com' };
+  // بيرجّع { err, fix } : الغلط بالعربي + اقتراح لو فيه
+  function checkEmail(v) {
+    if (!v) return { err: t('اكتب الإيميل بتاعك.', 'Enter your email.') };
+    if (/\s/.test(v)) return { err: t('الإيميل مينفعش يكون فيه مسافات.', 'The email cannot contain spaces.') };
+    if (!v.includes('@')) {
+      // لو كاتب اسم الموقع من غير @ (ahmedgmail.com) بنحط @ في مكانها، وإلا بنكمّل بـ @gmail.com
+      const m = v.match(/^(.+?)(gmail\.com|hotmail\.com|yahoo\.com|outlook\.com|icloud\.com)$/i);
+      return { err: t('الإيميل ناقص علامة @ ، مثال: name@gmail.com', 'The email is missing the @ sign, e.g. name@gmail.com'), fix: m ? m[1] + '@' + m[2] : v + '@gmail.com' };
+    }
+    const parts = v.split('@');
+    if (parts.length > 2) return { err: t('الإيميل فيه أكتر من علامة @ .', 'The email has more than one @ sign.') };
+    const [name, dom] = parts;
+    if (!name) return { err: t('اكتب اسم الإيميل قبل علامة @ .', 'Enter the name before the @ sign.') };
+    if (!dom) return { err: t('الإيميل ناقص اللي بعد @ ، زي gmail.com', 'The email is missing what comes after @, like gmail.com'), fix: name + '@gmail.com' };
+    if (TYPOS[dom.toLowerCase()]) return { err: t(`هل قصدك ${TYPOS[dom.toLowerCase()]} ؟ شكل الكتابة فيها غلطة.`, `Did you mean ${TYPOS[dom.toLowerCase()]}? It looks like a typo.`), fix: name + '@' + TYPOS[dom.toLowerCase()] };
+    if (!dom.includes('.')) return { err: t(`الإيميل ناقص النهاية بعد ${dom} ، زي .com`, `The email is missing the ending after ${dom}, like .com`), fix: `${name}@${dom}.com` };
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(v)) return { err: t('شكل الإيميل غلط، راجعه وجرب تاني.', 'The email format looks wrong, please check it.') };
+    return {};
+  }
+  function checkPass(p, p2) {
+    const out = {};
+    if (!p) out.pass = t('اكتب الباسوورد.', 'Enter your password.');
+    else if (mode === 'up' && p.length < 6) out.pass = t(`الباسوورد قصير. لازم 6 حروف على الأقل (انت كاتب ${p.length}).`, `Password is too short: at least 6 characters (you typed ${p.length}).`);
+    if (mode === 'up' && !out.pass && p !== p2) out.pass2 = t('الباسوورد مش متطابق مع اللي فوق.', 'The passwords do not match.');
+    return out;
+  }
+  const eyeIcon = '👁';
+
+  function drawDialog() {
+    dlg.innerHTML = `<header class="c-head"><h3>${mode === 'up' ? t('إنشاء حساب جديد', 'Create an account') : t('تسجيل الدخول', 'Log in')}</h3>
+      <button type="button" class="cart-close" aria-label="${t('إغلاق', 'Close')}">✕</button></header>
+      <form class="c-body" novalidate>
+        ${note ? `<div class="a-note" role="note"></div>` : ''}
+        <div class="tabs">
+          <button type="button" data-mode="up" aria-pressed="${mode === 'up'}">${t('حساب جديد', 'Sign up')}</button>
+          <button type="button" data-mode="in" aria-pressed="${mode === 'in'}">${t('عندي حساب', 'I have an account')}</button></div>
+        <div class="a-field" data-f="mail"><label for="aMail">${t('الإيميل', 'Email')}</label>
+          <input id="aMail" type="email" dir="ltr" autocomplete="email" inputmode="email" placeholder="name@gmail.com"><div class="f-err" role="alert"></div></div>
+        <div class="a-field pw" data-f="pass"><label for="aPass">${t('الباسوورد', 'Password')}</label>
+          <div class="a-wrap"><input id="aPass" type="password" dir="ltr" autocomplete="${mode === 'in' ? 'current-password' : 'new-password'}" placeholder="••••••">
+          <button type="button" class="a-eye" data-eye aria-label="${t('إظهار الباسوورد', 'Show password')}">${eyeIcon}</button></div><div class="f-err" role="alert"></div>
+          ${mode === 'up' ? `<div class="a-hint">${t('6 حروف على الأقل', 'At least 6 characters')}</div>` : ''}</div>
+        ${mode === 'up' ? `<div class="a-field pw" data-f="pass2"><label for="aPass2">${t('أكّد الباسوورد', 'Confirm password')}</label>
+          <input id="aPass2" type="password" dir="ltr" autocomplete="new-password" placeholder="••••••"><div class="f-err" role="alert"></div></div>` : ''}
+        <div id="aFail" hidden></div>
+        <button type="submit" class="btn btn-primary go" id="aGo">${mode === 'in' ? t('دخول', 'Log in') : t('إنشاء الحساب', 'Create account')}</button>
+        ${skippable ? `<button type="button" class="skip" data-skip>${t('كمّل من غير حساب', 'Continue without an account')}</button>` : ''}
+      </form>`;
+    if (note) dlg.querySelector('.a-note').textContent = note;
+    dlg.querySelector('#aMail').value = mail;
+    setTimeout(() => dlg.querySelector('#aMail').focus(), 50);
+  }
+  const fieldErr = (name, text, fix) => {
+    const f = dlg.querySelector(`[data-f="${name}"]`); if (!f) return;
+    f.classList.toggle('bad', !!text);
+    const box = f.querySelector('.f-err'); box.textContent = text || '';
+    if (text && fix) {
+      const b = el('button', '', t('استخدم ', 'Use ') + fix); b.type = 'button';
+      b.onclick = () => { dlg.querySelector('#aMail').value = fix; mail = fix; fieldErr('mail', ''); };
+      box.append(' ', b);
+    }
+  };
+  const failBox = (text, action) => {
+    const b = dlg.querySelector('#aFail'); b.hidden = !text; b.className = text ? 'a-fail' : ''; b.textContent = text || '';
+    if (text) b.setAttribute('role', 'alert');
+    if (action) { b.append(' '); const x = el('button', '', action[0]); x.type = 'button'; x.onclick = action[1]; b.append(x); }
+  };
+  const serverError = m => {
+    m = String(m || '');
+    const go = (md) => () => { mail = dlg.querySelector('#aMail').value.trim(); mode = md; drawDialog(); };
+    if (/already registered|already been registered/i.test(m)) return [t('في حساب تاني مسجّل بنفس الإيميل ده.', 'An account with this email already exists.'), [t('ادخل بيه', 'Log in instead'), go('in')]];
+    if (/invalid login/i.test(m)) return [mode === 'in' ? t('الإيميل أو الباسوورد غلط. راجعهم وجرب تاني.', 'Wrong email or password. Please check and try again.') : t('الإيميل أو الباسوورد غلط.', 'Wrong email or password.'), mode === 'in' ? [t('معنديش حساب', 'Create an account'), go('up')] : null];
+    if (/email not confirmed/i.test(m)) return [t('لازم تفعّل الإيميل الأول من الرسالة اللي وصلتلك.', 'Please confirm your email from the message we sent you.')];
+    if (/at least 6|weak/i.test(m)) return [t('الباسوورد ضعيف. لازم 6 حروف على الأقل.', 'Password is too weak. Use at least 6 characters.')];
+    if (/valid email|invalid email|unable to validate email/i.test(m)) return [t('الإيميل ده مش مقبول. اكتبه بشكل صح، مثال: name@gmail.com', 'This email is not accepted. Example: name@gmail.com')];
+    if (/rate limit|too many/i.test(m)) return [t('محاولات كتير في وقت قصير. استنى دقيقة وجرب تاني.', 'Too many attempts. Wait a minute and try again.')];
+    if (/signups? (are )?(not allowed|disabled)/i.test(m)) return [t('إنشاء الحسابات متوقف مؤقتًا.', 'Sign-ups are temporarily disabled.')];
+    if (/failed to fetch|network|load failed/i.test(m)) return [t('مفيش اتصال بالإنترنت أو الخدمة مش متاحة دلوقتي. جرب تاني.', 'No connection right now. Please try again.')];
+    return [t('حصلت مشكلة غير متوقعة. جرب تاني بعد شوية.', 'Something unexpected happened. Please try again shortly.')];
+  };
+
+  dlg.onclick = e => {
+    if (e.target === dlg || e.target.closest('.cart-close') || e.target.closest('[data-skip]')) return dlg.close();
+    const tab = e.target.closest('[data-mode]');
+    if (tab && tab.dataset.mode !== mode) { mail = dlg.querySelector('#aMail').value.trim(); mode = tab.dataset.mode; return drawDialog(); }
+    if (e.target.closest('[data-eye]')) {
+      const p = dlg.querySelector('#aPass'), show = p.type === 'password';
+      p.type = show ? 'text' : 'password'; const p2 = dlg.querySelector('#aPass2'); if (p2) p2.type = p.type;
+    }
+  };
+  dlg.addEventListener('input', e => { if (e.target.id === 'aMail') mail = e.target.value; const f = e.target.closest('.a-field'); if (f) { f.classList.remove('bad'); f.querySelector('.f-err').textContent = ''; } failBox(''); });
+  dlg.addEventListener('submit', async e => {
+    e.preventDefault();
+    const email = dlg.querySelector('#aMail').value.trim(), pass = dlg.querySelector('#aPass').value;
+    const pass2 = mode === 'up' ? dlg.querySelector('#aPass2').value : '';
+    const em = checkEmail(email), pw = checkPass(pass, pass2);
+    fieldErr('mail', em.err, em.fix); fieldErr('pass', pw.pass); fieldErr('pass2', pw.pass2);
+    failBox('');
+    if (em.err || pw.pass || pw.pass2) { const bad = dlg.querySelector('.a-field.bad input'); if (bad) bad.focus(); return; }
+    if (!db) return failBox(t('الخدمة لسه بتحمّل، جرب بعد ثانية.', 'Still loading, try again in a second.'));
+    const go = dlg.querySelector('#aGo'); go.disabled = true; go.textContent = t('لحظة...', 'One moment...');
+    try {
+      const { data, error } = mode === 'in'
+        ? await db.auth.signInWithPassword({ email, password: pass })
+        : await db.auth.signUp({ email, password: pass });
+      if (error) throw error;
+      // لو التأكيد بالإيميل شغال، سوبابيس بيرجّع مستخدم فاضي لو الإيميل متسجل قبل كده
+      if (mode === 'up' && data.user && data.user.identities && !data.user.identities.length) throw new Error('already registered');
+      if (!data.session) { failBox(t('اتبعتلك رسالة على الإيميل. دوس على رابط التفعيل وبعدين ادخل.', 'We sent you an email. Open the confirmation link, then log in.')); go.disabled = false; go.textContent = t('إنشاء الحساب', 'Create account'); return; }
+      const wasUp = mode === 'up';
+      dlg.close();
+      toast(wasUp ? t('تم إنشاء حسابك، أهلاً بيك 🎉', 'Your account is ready, welcome 🎉') : t('تم تسجيل الدخول بنجاح ✓', 'Logged in ✓'));
+    } catch (err) {
+      const [text, action] = serverError(err.message);
+      failBox(text, action);
+      go.disabled = false; go.textContent = mode === 'in' ? t('دخول', 'Log in') : t('إنشاء الحساب', 'Create account');
+    }
+  });
+  // لو العميل قفل النافذة مش هنسأله تاني في نفس الزيارة
+  dlg.addEventListener('close', () => { try { sessionStorage.setItem('4u-skip-login', '1'); } catch (e) {} });
+  /* ---------- تأكيد تسجيل الخروج بالباسوورد ---------- */
+  const odlg = document.createElement('dialog');
+  odlg.className = 'cart acct';
+  document.body.append(odlg);
+  function openLogout() {
+    odlg.innerHTML = `<header class="c-head"><h3>${t('تسجيل الخروج', 'Log out')}</h3>
+      <button type="button" class="cart-close" aria-label="${t('إغلاق', 'Close')}">✕</button></header>
+      <form class="c-body" novalidate>
+        <div class="a-note">${t('متأكد إنك عايز تسجّل خروج؟ اكتب الباسوورد بتاعك عشان تأكّد.', 'Are you sure you want to log out? Enter your password to confirm.')}</div>
+        <div class="a-field pw"><label for="oPass">${t('الباسوورد', 'Password')}</label>
+          <div class="a-wrap"><input id="oPass" type="password" dir="ltr" autocomplete="current-password" placeholder="••••••">
+          <button type="button" class="a-eye" data-eye aria-label="${t('إظهار الباسوورد', 'Show password')}">${eyeIcon}</button></div><div class="f-err" role="alert"></div></div>
+        <button type="submit" class="btn btn-primary go">${t('تسجيل الخروج', 'Log out')}</button>
+        <button type="button" class="skip" data-skip>${t('لأ، خليني مسجّل', 'No, keep me logged in')}</button>
+      </form>`;
+    odlg.showModal();
+    setTimeout(() => odlg.querySelector('#oPass').focus(), 50);
+  }
+  const outErr = text => { const f = odlg.querySelector('.a-field'); f.classList.toggle('bad', !!text); f.querySelector('.f-err').textContent = text || ''; };
+  odlg.onclick = e => {
+    if (e.target === odlg || e.target.closest('.cart-close') || e.target.closest('[data-skip]')) return odlg.close();
+    if (e.target.closest('[data-eye]')) { const p = odlg.querySelector('#oPass'); p.type = p.type === 'password' ? 'text' : 'password'; }
+  };
+  odlg.addEventListener('input', () => outErr(''));
+  odlg.addEventListener('submit', async e => {
+    e.preventDefault();
+    const pass = odlg.querySelector('#oPass').value;
+    if (!pass) return outErr(t('اكتب الباسوورد عشان تأكّد.', 'Enter your password to confirm.'));
+    if (!db || !user) return;
+    const go = odlg.querySelector('.go'); go.disabled = true; go.textContent = t('لحظة...', 'One moment...');
+    try {
+      // بنتأكد من الباسوورد الأول، ولو صح بنخرّجه
+      const { error } = await db.auth.signInWithPassword({ email: user.email, password: pass });
+      if (error) throw error;
+      odlg.close();
+      await db.auth.signOut();
+      toast(t('تم تسجيل الخروج', 'Logged out'));
+    } catch (err) {
+      const m = String(err.message || '');
+      outErr(/invalid login/i.test(m) ? t('الباسوورد غلط، جرب تاني.', 'Wrong password, try again.') : serverError(m)[0]);
+      go.disabled = false; go.textContent = t('تسجيل الخروج', 'Log out');
+    }
+  });
+
+  function openLogin(o = {}) {
+    mode = o.mode || 'up'; skippable = !!o.skip; note = o.note || '';
+    drawDialog(); if (!dlg.open) dlg.showModal();
+  }
+
+  /* ---------- صفحة مشترياتي ---------- */
+  // الحالة: أي قيمة غير "تم التسليم" و"ملغي" بتظهر "جاري العمل عليه"
+  function statusInfo(raw) {
+    const v = String(raw || '').trim();
+    if (/^(تم التسليم|delivered|done)$/i.test(v)) return { step: 3, text: t('تم التسليم ✓', 'Delivered ✓'), cls: 'done' };
+    if (/^(ملغي|ملغى|cancelled|canceled)$/i.test(v)) return { step: 0, text: t('ملغي', 'Cancelled'), cls: 'bad' };
+    return { step: 2, text: t('جاري العمل عليه', 'In progress'), cls: '' };
+  }
+  // اسم الديزاين بس من غير "عايز اطلب ديزاين" أو "I want to order"
+  const designName = line => String(line || '').replace(/^\s*(عايز\s+اطلب(\s+ديزاين)?|I want to order)\s*/i, '').trim();
+  function renderOrders() {
+    const box = document.getElementById('myOrders');
+    if (!box) return;
+    box.textContent = '';
+    if (!ready) return box.append(el('div', 'o-msg', t('لحظة...', 'One moment...')));
+    if (!user) {
+      const e = el('div', 'o-empty');
+      e.append(el('div', 'o-ico', '🔒'), el('h2', '', t('سجّل دخول الأول', 'Log in first')),
+        el('p', '', t('لازم تسجّل دخول عشان مشترياتك تظهر هنا وتتابع حالة أوردرك.', 'Log in to see your orders and track their status.')));
+      const b = el('button', 'o-btn', t('تسجيل الدخول', 'Log in')); b.type = 'button'; b.onclick = () => openLogin({ mode: 'in' });
+      e.append(b); box.append(e); return;
+    }
+    const hello = el('div', 'o-hello'), who = el('div');
+    who.append(el('h2', '', t('أهلاً بيك 👋', 'Welcome 👋')), el('small', '', user.email));
+    const out = el('button', 'o-link', t('تسجيل خروج', 'Log out')); out.type = 'button'; out.onclick = () => openLogout();
+    hello.append(who, out); box.append(hello);
+    if (loadError) return box.append(el('div', 'o-msg', t('مش قادرين نجيب الطلبات دلوقتي، جرب تاني.', 'Could not load orders, try again.')));
+    if (orders === null) return box.append(el('div', 'o-msg', t('بنحمّل أوردراتك...', 'Loading your orders...')));
+    const stats = el('div', 'o-stats');
+    const count = f => orders.filter(o => f(statusInfo(o.status))).length;
+    [[orders.length, t('كل الأوردرات', 'All orders')], [count(s => s.step === 2), t('جاري العمل عليها', 'In progress')], [count(s => s.step === 3), t('تم تسليمها', 'Delivered')]]
+      .forEach(([n, label]) => { const s = el('div', 'o-stat'); s.append(el('strong', '', String(n)), el('span', '', label)); stats.append(s); });
+    box.append(stats);
+    if (!orders.length) {
+      const e = el('div', 'o-empty');
+      e.append((() => { const d = el('div', 'o-ico'); d.append(gift(56)); return d; })(), el('h2', '', t('مفيش أوردرات متسجّلة على الحساب ده', 'No orders on this account yet')),
+        el('p', '', t('اختار ديزاين من الموقع، وأول ما تأكد الأوردر هتلاقيه هنا وتتابع حالته خطوة بخطوة.', 'Pick a design on the site. Once you confirm an order it shows up here.')));
+      const a = el('a', 'o-btn', t('شوف الديزاينز', 'Browse designs')); a.href = 'index.html#templates';
+      e.append(a); return box.append(e);
+    }
+    const labels = [t('تم استلام الطلب', 'Order received'), t('جاري العمل عليه', 'In progress'), t('تم التسليم', 'Delivered')];
+    orders.forEach(o => {
+      const st = statusInfo(o.status), lines = String(o.details || '').split('\n');
+      const row = el('div', 'o-row'), top = el('div', 'o-top'), name = el('div');
+      name.append(el('div', 'o-name', designName(lines[0]) || t('أوردر', 'Order')),
+        el('div', 'o-date', new Date(o.created_at).toLocaleDateString(isEn() ? 'en-GB' : 'ar-EG', { day: 'numeric', month: 'long', year: 'numeric' })));
+      top.append(name, el('span', 'o-badge ' + st.cls, st.text)); row.append(top);
+      if (st.step) {
+        const steps = el('div', 'o-steps');
+        labels.forEach((l, i) => {
+          const s = el('div', 'o-st' + (i + 1 < st.step || st.step === 3 ? ' done' : i + 1 === st.step ? ' active' : ''));
+          s.append(el('i', '', i + 1 < st.step || st.step === 3 ? '✓' : String(i + 1)), l); steps.append(s);
+        });
+        row.append(steps);
+      }
+      if (st.step === 3) {
+        const box = el('div', 'o-done');
+        { const h4 = el('h4'); h4.append(gift(20), t('موقعك جاهز', 'Your site is ready')); box.append(h4); }
+        const rw = (k, v) => { const r = el('div', 'rw'); r.append(el('span', '', k), el('strong', '', v)); box.append(r); };
+        rw(t('التصميم', 'Design'), designName(lines[0]) || '-');
+        if (o.delivered_at) rw(t('تاريخ التسليم', 'Delivered on'), new Date(o.delivered_at).toLocaleDateString(isEn() ? 'en-GB' : 'ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }));
+        const link = String(o.site_url || '').trim();
+        if (/^https?:\/\/\S+$/i.test(link)) {
+          const acts = el('div', 'acts');
+          const open = el('a', 'o-btn', t('افتح موقعك', 'Open your site')); open.href = link; open.target = '_blank'; open.rel = 'noopener noreferrer';
+          const copy = el('button', 'o-ghost', t('نسخ اللينك', 'Copy link')); copy.type = 'button';
+          copy.onclick = () => { (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(() => { copy.textContent = t('اتنسخ ✓', 'Copied ✓'); }).catch(() => { copy.textContent = link; }); };
+          acts.append(open, copy); box.append(acts);
+        } else box.append(el('div', 'a-hint', t('رابط موقعك هيظهر هنا خلال وقت قصير.', 'Your site link will appear here shortly.')));
+        row.append(box);
+      }
+      if (lines.length > 1) row.append(el('div', 'o-det', lines.slice(1).join('\n')));
+      row.append(el('div', 'o-total', t('الإجمالي: ', 'Total: ') + o.total + t(' ج.م', ' EGP')));
+      box.append(row);
+    });
+  }
+
+  /* ---------- رسالة "جاري تجهيز أوردرك" في الموقع الرئيسي ---------- */
+  function maybeBanner() {
+    if (onOrdersPage() || !user || !orders) return;
+    try { if (sessionStorage.getItem('4u-banner')) return; } catch (e) {}
+    const open = orders.filter(o => statusInfo(o.status).step === 2);
+    if (!open.length) return;
+    try { sessionStorage.setItem('4u-banner', '1'); } catch (e) {}
+    const name = designName(String(open[0].details || '').split('\n')[0]);
+    const b = el('div', 'o-banner'), txt = el('div');
+    const bt = el('b'); bt.append(gift(18), t('بنجهّز أوردرك دلوقتي', 'We are preparing your order'));
+    txt.append(bt,
+      document.createTextNode(open.length > 1 ? t(`عندك ${open.length} أوردرات جاري العمل عليها.`, `You have ${open.length} orders in progress.`) : name));
+    const a = el('a', '', t('مشترياتي', 'My orders')); a.href = 'orders.html';
+    const x = el('button', '', '✕'); x.type = 'button'; x.setAttribute('aria-label', t('إغلاق', 'Close')); x.onclick = () => b.remove();
+    b.append(txt, a, x); document.body.append(b);
+    setTimeout(() => b.remove(), 15000);
+  }
+
+  async function loadOrders() {
+    if (!db || !user) { orders = null; loadError = false; return renderAll(); }
+    const { data, error } = await db.from('my_orders').select('*').order('created_at', { ascending: false });
+    if (error) console.error('4U orders:', error.message);
+    // مشكلة النت بس هي اللي بتظهر كخطأ، غير كده بنعرض "مفيش أوردرات"
+    loadError = !!error && /fetch|network/i.test(error.message);
+    orders = error ? [] : data;
+    renderAll(); maybeBanner();
+  }
+  function renderAll() { renderHeaderBtn(); renderOrders(); }
+
+  /* ---------- تسجيل الأوردر (بيتبعت وانت بتفتح الواتساب) ---------- */
+  function save(details, total) {
+    if (!user || !token) return false;
+    fetch(`${SB_URL}/rest/v1/my_orders`, {
+      method: 'POST', keepalive: true,
+      headers: { apikey: SB_KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({ details, total })
+    }).then(async r => { if (r.ok) setTimeout(loadOrders, 800); else console.error('4U save:', r.status, await r.text()); }).catch(e => console.error('4U save:', e));
+    return true;
+  }
+  window.fourU = { open: () => openLogin({ mode: 'up' }), user: () => user, save };
+
+  /* ---------- تشغيل ---------- */
+  const lib = document.createElement('script');
+  lib.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js';
+  lib.onload = () => {
+    db = window.supabase.createClient(SB_URL, SB_KEY);
+    let first = true;
+    db.auth.onAuthStateChange((_ev, session) => {
+      const isFirst = first; first = false; ready = true;
+      user = session ? session.user : null;
+      token = session ? session.access_token : null;
+      // مهم: مفيش await جوه الدالة دي عشان مكتبة supabase متتعلقش
+      setTimeout(() => {
+        loadOrders(); window.dispatchEvent(new Event('fouru-auth'));
+        if (!isFirst || user) return;
+        if (onOrdersPage()) {
+          setTimeout(() => openLogin({ mode: 'in', note: t('لازم تسجّل دخول الأول عشان تشوف أوردراتك اللي اشتريتها.', 'Please log in first to see the orders you purchased.') }), 600);
+          return;
+        }
+        let skipped = false; try { skipped = !!sessionStorage.getItem('4u-skip-login'); } catch (e) {}
+        if (!skipped) setTimeout(() => openLogin({ mode: 'up', skip: true, note: t('اعمل حساب عشان تتابع أوردراتك في صفحة مشترياتي.', 'Create an account to track your orders on the My Orders page.') }), 1200);
+      });
+    });
+  };
+  document.head.append(lib);
+  renderAll();
+  addEventListener('focus', () => { if (user) loadOrders(); });
+  new MutationObserver(renderAll).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+})();
