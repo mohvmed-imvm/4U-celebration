@@ -244,7 +244,7 @@
     try {
       const { data, error } = mode === 'in'
         ? await db.auth.signInWithPassword({ email, password: pass })
-        : await db.auth.signUp({ email, password: pass, options: { data: { phone: ph.value } } });
+        : await db.auth.signUp({ email, password: pass, options: { data: { phone: ph.value, ...(clientId ? { display_name: String(clientId) } : {}) } } });
       if (error) throw error;
       // لو التأكيد بالإيميل شغال، سوبابيس بيرجّع مستخدم فاضي لو الإيميل متسجل قبل كده
       if (mode === 'up' && data.user && data.user.identities && !data.user.identities.length) throw new Error('already registered');
@@ -412,6 +412,8 @@
     // مشكلة النت بس هي اللي بتظهر كخطأ، غير كده بنعرض "مفيش أوردرات"
     loadError = !!error && /fetch|network/i.test(error.message);
     orders = error ? [] : data;
+    // العميل المسجّل: المتصفح ياخد نفس رقم حسابه
+    const own = (orders || []).find(o => o.client_id); if (own) keepClientId(own.client_id);
     renderAll(); maybeBanner();
   }
   /* ---------- آراء العملاء (في الموقع الرئيسي بس) ---------- */
@@ -474,7 +476,7 @@
         if (rvText.trim().length < 3) { msg.textContent = t('اكتب رأيك الأول.', 'Write your review first.'); return; }
         if (!db) { msg.textContent = t('لسه بيحمّل، جرب بعد ثانية.', 'Still loading, try again.'); return; }
         send.disabled = true;
-        const { error } = await db.from('reviews').insert({ body: rvText.trim(), stars: rvStars, anonymous: !!user && rvAnon });
+        const { error } = await db.from('reviews').insert({ body: rvText.trim(), stars: rvStars, anonymous: !!user && rvAnon, ...(clientId ? { client_id: clientId } : {}) });
         send.disabled = false;
         if (error) {
           console.error('4U review:', error.message);
@@ -517,10 +519,21 @@
     return '4U-' + s.slice(0, 4) + '-' + s.slice(4);
   }
   // بيسجّل الأوردر لأي حد: عنده حساب أو لأ
+  // رقم العميل: أرقام بس، بيتاخد من Supabase مرة واحدة ويتحفظ في المتصفح
+  let clientId = null;
+  try { clientId = Number(localStorage.getItem('4u-client-id')) || null; } catch (e) {}
+  function keepClientId(n) {
+    clientId = Number(n) || null;
+    try { if (clientId) localStorage.setItem('4u-client-id', String(clientId)); } catch (e) {}
+  }
+  if (!clientId) {
+    fetch(`${SB_URL}/rest/v1/rpc/new_client_id`, { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: '{}' })
+      .then(r => (r.ok ? r.json() : null)).then(n => { if (n && !clientId) keepClientId(n); }).catch(() => {});
+  }
   function save(details, total, code) {
     const headers = { apikey: SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' };
     if (user && token) headers.Authorization = 'Bearer ' + token;
-    const body = { details, total }; if (code) body.order_code = code;
+    const body = { details, total }; if (code) body.order_code = code; if (clientId) body.client_id = clientId;
     fetch(`${SB_URL}/rest/v1/my_orders`, { method: 'POST', keepalive: true, headers, body: JSON.stringify(body) })
       .then(async r => { if (r.ok) { if (user) setTimeout(loadOrders, 800); } else console.error('4U save:', r.status, await r.text()); })
       .catch(e => console.error('4U save:', e));
