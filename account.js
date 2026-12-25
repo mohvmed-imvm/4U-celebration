@@ -181,6 +181,7 @@
         ${mode === 'up' ? `<div class="a-field pw" data-f="pass2"><label for="aPass2">${t('أكّد الباسوورد', 'Confirm password')}</label>
           <input id="aPass2" type="password" dir="ltr" autocomplete="new-password" placeholder="••••••"><div class="f-err" role="alert"></div></div>` : ''}
         <div id="aFail" hidden></div>
+        ${mode === 'up' ? `<div class="a-hint">${t('رقمك وبياناتك في مسؤوليتنا الكاملة.', 'We only use your email and number for your account, your orders and contacting you.')}</div>` : ''}
         <button type="submit" class="btn btn-primary go" id="aGo">${mode === 'in' ? t('دخول', 'Log in') : t('إنشاء الحساب', 'Create account')}</button>
         ${skippable ? `<button type="button" class="skip" data-skip>${t('كمّل من غير حساب', 'Continue without an account')}</button>` : ''}
       </form>`;
@@ -413,6 +414,98 @@
     orders = error ? [] : data;
     renderAll(); maybeBanner();
   }
+  /* ---------- آراء العملاء (في الموقع الرئيسي بس) ---------- */
+  let reviews = null, rvBox = null, rvStars = 5, rvAnon = false, rvText = '', rvMsg = '';
+  const faq = document.getElementById('faq');
+  if (faq) {
+    rvBox = el('section', 'container section rv');
+    rvBox.id = 'reviews';
+    faq.insertAdjacentElement('afterend', rvBox);
+    const st = document.createElement('style');
+    st.textContent = `.rv h2{text-align:center;margin-bottom:18px}
+.rv-wrap{max-width:640px;margin:0 auto}
+.rv-card{margin-top:12px;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
+.rv-card input,.rv-card textarea{display:block;width:100%;box-sizing:border-box;margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--text);font:inherit;font-size:16px}
+.rv-rate{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;font-weight:700}
+.rv-stars button{padding:0 3px;border:0;background:none;color:var(--muted);font-size:26px;cursor:pointer}
+.rv-stars button.on{color:var(--pink)}
+.rv-head{display:flex;justify-content:space-between;gap:10px}
+.rv-head span{color:var(--pink);letter-spacing:2px}
+.rv-card p{margin:8px 0 0;line-height:1.8;overflow-wrap:anywhere;white-space:pre-line}
+.rv-card small{color:var(--muted)}
+.rv-card .rv-anon{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;cursor:pointer}
+.rv-card .rv-anon input{display:inline;width:18px;height:18px;margin:0;accent-color:var(--pink)}
+.rv-card .o-btn{margin-top:12px}`;
+    document.head.append(st);
+  }
+  function renderReviews() {
+    if (!rvBox) return;
+    rvBox.textContent = '';
+    const wrap = el('div', 'rv-wrap');
+    rvBox.append(el('h2', '', t('آراء عملائنا', 'What our customers say')), wrap);
+    const form = el('div', 'rv-card');
+    let guestDone = false; try { guestDone = !user && !!localStorage.getItem('4u-reviewed'); } catch (e) {}
+    if (guestDone) {
+      form.append(el('div', '', rvMsg || t('انت كتبت رأيك قبل كده، شكرًا ليك ♡', 'You already posted a review, thank you ♡')));
+    } else {
+      const stars = el('div', 'rv-stars'); stars.dir = 'ltr';
+      const paint = () => [...stars.children].forEach((s, i) => s.classList.toggle('on', i < rvStars));
+      for (let n = 1; n <= 5; n++) {
+        const s = el('button', '', '★'); s.type = 'button'; s.setAttribute('aria-label', String(n));
+        s.onclick = () => { rvStars = n; paint(); };
+        stars.append(s);
+      }
+      paint();
+      const body = el('textarea'); body.rows = 3; body.maxLength = 300; body.placeholder = t('اكتب رأيك...', 'Write your review...'); body.value = rvText; body.oninput = () => { rvText = body.value; };
+      const rate = el('div', 'rv-rate');
+      rate.append(el('span', '', t('حابب تدينا كام نجمة؟', 'How many stars?')), stars);
+      form.append(rate, body);
+      if (user) {
+        const label = el('label', 'rv-anon'), box = el('input'); box.type = 'checkbox'; box.checked = rvAnon;
+        box.onchange = () => { rvAnon = box.checked; };
+        label.append(box, t('انشر من غير اسمي (Anonymous)', 'Post as Anonymous'));
+        form.append(label);
+      } else {
+        form.append(el('div', 'a-hint', t('هيظهر رأيك باسم Guest.', 'Your review will appear as Guest with a number.')));
+      }
+      const msg = el('div', 'a-hint', rvMsg);
+      const send = el('button', 'o-btn', t('انشر رأيك', 'Post review')); send.type = 'button';
+      send.onclick = async () => {
+        if (rvText.trim().length < 3) { msg.textContent = t('اكتب رأيك الأول.', 'Write your review first.'); return; }
+        if (!db) { msg.textContent = t('لسه بيحمّل، جرب بعد ثانية.', 'Still loading, try again.'); return; }
+        send.disabled = true;
+        const { error } = await db.from('reviews').insert({ body: rvText.trim(), stars: rvStars, anonymous: !!user && rvAnon });
+        send.disabled = false;
+        if (error) {
+          console.error('4U review:', error.message);
+          msg.textContent = error.code === '23505' ? t('انت كتبت رأيك قبل كده، شكرًا ليك.', 'You already posted a review, thank you.') : t('مقدرناش ننشر رأيك، جرب تاني.', 'Could not post, please try again.');
+          return;
+        }
+        if (!user) try { localStorage.setItem('4u-reviewed', '1'); } catch (e) {}
+        rvText = ''; rvMsg = t('رأيك اتنشر، شكرًا ليك ♡', 'Posted, thank you ♡');
+        loadReviews();
+      };
+      form.append(msg, send);
+    }
+    wrap.append(form);
+    if (reviews && !reviews.length) wrap.append(el('div', 'o-msg', t('لسه مفيش آراء، كن أول واحد يكتب رأيه.', 'No reviews yet, be the first.')));
+    (reviews || []).forEach(r => {
+      const c = el('div', 'rv-card'), head = el('div', 'rv-head');
+      const s = el('span', '', '★'.repeat(r.stars) + '☆'.repeat(5 - r.stars)); s.dir = 'ltr';
+      const who = el('strong', '', r.display_name); who.dir = 'auto';
+      head.append(who, s);
+      c.append(head, el('p', '', r.body), el('small', '', new Date(r.created_at).toLocaleDateString(isEn() ? 'en-GB' : 'ar-EG')));
+      wrap.append(c);
+    });
+  }
+  async function loadReviews() {
+    if (!db || !rvBox) return;
+    const { data, error } = await db.from('reviews').select('id,display_name,body,stars,created_at').order('created_at', { ascending: false }).limit(30);
+    if (error) console.error('4U reviews:', error.message);
+    reviews = error ? null : data;
+    renderReviews();
+  }
+
   function renderAll() { renderHeaderBtn(); renderOrders(); }
 
   /* ---------- تسجيل الأوردر (بيتبعت وانت بتفتح الواتساب) ---------- */
@@ -440,6 +533,7 @@
   lib.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js';
   lib.onload = () => {
     db = window.supabase.createClient(SB_URL, SB_KEY);
+    loadReviews();
     let first = true;
     db.auth.onAuthStateChange((_ev, session) => {
       const isFirst = first; first = false; ready = true;
@@ -448,6 +542,7 @@
       // مهم: مفيش await جوه الدالة دي عشان مكتبة supabase متتعلقش
       setTimeout(() => {
         loadOrders(); window.dispatchEvent(new Event('fouru-auth'));
+        if (_ev !== 'TOKEN_REFRESHED' && !rvText) renderReviews();
         if (!isFirst || user) return;
         if (onOrdersPage()) {
           setTimeout(() => openLogin({ mode: 'in', note: t('لازم تسجّل دخول الأول عشان تشوف أوردراتك اللي اشتريتها.', 'Please log in first to see the orders you purchased.') }), 600);
@@ -461,5 +556,6 @@
   document.head.append(lib);
   renderAll();
   addEventListener('focus', () => { if (user) loadOrders(); });
-  new MutationObserver(renderAll).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  renderReviews();
+  new MutationObserver(() => { renderAll(); renderReviews(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 })();
