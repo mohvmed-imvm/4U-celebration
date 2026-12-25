@@ -118,7 +118,7 @@
   const dlg = document.createElement('dialog');
   dlg.className = 'cart acct';
   document.body.append(dlg);
-  let mode = 'up', skippable = false, note = '', mail = '';
+  let mode = 'up', skippable = false, note = '', mail = '', phoneVal = '';
 
   const TYPOS = { 'gmial.com': 'gmail.com', 'gamil.com': 'gmail.com', 'gmail.con': 'gmail.com', 'gmail.co': 'gmail.com', 'gmaill.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gnail.com': 'gmail.com', 'gmail.cm': 'gmail.com', 'hotmial.com': 'hotmail.com', 'hotmail.con': 'hotmail.com', 'yaho.com': 'yahoo.com', 'yahoo.con': 'yahoo.com', 'outlok.com': 'outlook.com', 'outlook.con': 'outlook.com', 'icloud.con': 'icloud.com' };
   // بيرجّع { err, fix } : الغلط بالعربي + اقتراح لو فيه
@@ -140,6 +140,18 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(v)) return { err: t('شكل الإيميل غلط، راجعه وجرب تاني.', 'The email format looks wrong, please check it.') };
     return {};
   }
+  // رقم موبايل مصري: بيقبل +20 و0020 وبيرجّعه 01xxxxxxxxx
+  function checkPhone(v) {
+    let d = String(v || '').replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[\s\-()]/g, '');
+    if (!d) return { err: t('اكتب رقم الواتساب بتاعك.', 'Enter your WhatsApp number.') };
+    d = d.replace(/^(\+|00)20/, '0');
+    if (/[^\d]/.test(d)) return { err: t('الرقم لازم يكون أرقام بس، من غير حروف أو رموز.', 'The number must contain digits only.') };
+    if (/^1\d{9}$/.test(d)) d = '0' + d;
+    if (d.length < 11) return { err: t(`الرقم ناقص. لازم 11 رقم (انت كاتب ${d.length}).`, `The number is too short: 11 digits needed (you typed ${d.length}).`) };
+    if (d.length > 11) return { err: t(`الرقم زيادة. لازم 11 رقم (انت كاتب ${d.length}).`, `The number is too long: 11 digits needed (you typed ${d.length}).`) };
+    if (!/^01[0125]\d{8}$/.test(d)) return { err: t('الرقم لازم يبدأ بـ 010 أو 011 أو 012 أو 015.', 'The number must start with 010, 011, 012 or 015.') };
+    return { value: d };
+  }
   function checkPass(p, p2) {
     const out = {};
     if (!p) out.pass = t('اكتب الباسوورد.', 'Enter your password.');
@@ -159,6 +171,9 @@
           <button type="button" data-mode="in" aria-pressed="${mode === 'in'}">${t('عندي حساب', 'I have an account')}</button></div>
         <div class="a-field" data-f="mail"><label for="aMail">${t('الإيميل', 'Email')}</label>
           <input id="aMail" type="email" dir="ltr" autocomplete="email" inputmode="email" placeholder="name@gmail.com"><div class="f-err" role="alert"></div></div>
+        ${mode === 'up' ? `<div class="a-field" data-f="phone"><label for="aPhone">${t('رقم الواتساب', 'WhatsApp number')}</label>
+          <input id="aPhone" type="tel" dir="ltr" autocomplete="tel" inputmode="tel" placeholder="01012345678"><div class="f-err" role="alert"></div>
+          <div class="a-hint">${t('اكتب رقم الواتساب اللي هتبعتلنا منه، عشان نتواصل معاك.', 'Enter the WhatsApp number you will message us from, so we can reach you.')}</div></div>` : ''}
         <div class="a-field pw" data-f="pass"><label for="aPass">${t('الباسوورد', 'Password')}</label>
           <div class="a-wrap"><input id="aPass" type="password" dir="ltr" autocomplete="${mode === 'in' ? 'current-password' : 'new-password'}" placeholder="••••••">
           <button type="button" class="a-eye" data-eye aria-label="${t('إظهار الباسوورد', 'Show password')}">${eyeIcon}</button></div><div class="f-err" role="alert"></div>
@@ -171,6 +186,7 @@
       </form>`;
     if (note) dlg.querySelector('.a-note').textContent = note;
     dlg.querySelector('#aMail').value = mail;
+    const ph = dlg.querySelector('#aPhone'); if (ph) ph.value = phoneVal;
     setTimeout(() => dlg.querySelector('#aMail').focus(), 50);
   }
   const fieldErr = (name, text, fix) => {
@@ -211,21 +227,23 @@
       p.type = show ? 'text' : 'password'; const p2 = dlg.querySelector('#aPass2'); if (p2) p2.type = p.type;
     }
   };
-  dlg.addEventListener('input', e => { if (e.target.id === 'aMail') mail = e.target.value; const f = e.target.closest('.a-field'); if (f) { f.classList.remove('bad'); f.querySelector('.f-err').textContent = ''; } failBox(''); });
+  dlg.addEventListener('input', e => { if (e.target.id === 'aMail') mail = e.target.value; if (e.target.id === 'aPhone') phoneVal = e.target.value; const f = e.target.closest('.a-field'); if (f) { f.classList.remove('bad'); f.querySelector('.f-err').textContent = ''; } failBox(''); });
   dlg.addEventListener('submit', async e => {
     e.preventDefault();
     const email = dlg.querySelector('#aMail').value.trim(), pass = dlg.querySelector('#aPass').value;
     const pass2 = mode === 'up' ? dlg.querySelector('#aPass2').value : '';
     const em = checkEmail(email), pw = checkPass(pass, pass2);
+    const ph = mode === 'up' ? checkPhone(dlg.querySelector('#aPhone').value) : {};
+    fieldErr('phone', ph.err);
     fieldErr('mail', em.err, em.fix); fieldErr('pass', pw.pass); fieldErr('pass2', pw.pass2);
     failBox('');
-    if (em.err || pw.pass || pw.pass2) { const bad = dlg.querySelector('.a-field.bad input'); if (bad) bad.focus(); return; }
+    if (em.err || ph.err || pw.pass || pw.pass2) { const bad = dlg.querySelector('.a-field.bad input'); if (bad) bad.focus(); return; }
     if (!db) return failBox(t('الخدمة لسه بتحمّل، جرب بعد ثانية.', 'Still loading, try again in a second.'));
     const go = dlg.querySelector('#aGo'); go.disabled = true; go.textContent = t('لحظة...', 'One moment...');
     try {
       const { data, error } = mode === 'in'
         ? await db.auth.signInWithPassword({ email, password: pass })
-        : await db.auth.signUp({ email, password: pass });
+        : await db.auth.signUp({ email, password: pass, options: { data: { phone: ph.value } } });
       if (error) throw error;
       // لو التأكيد بالإيميل شغال، سوبابيس بيرجّع مستخدم فاضي لو الإيميل متسجل قبل كده
       if (mode === 'up' && data.user && data.user.identities && !data.user.identities.length) throw new Error('already registered');
@@ -335,6 +353,7 @@
       const st = statusInfo(o.status), lines = String(o.details || '').split('\n');
       const row = el('div', 'o-row'), top = el('div', 'o-top'), name = el('div');
       name.append(el('div', 'o-name', designName(lines[0]) || t('أوردر', 'Order')),
+        o.order_code ? el('div', 'o-date', t('رقم الطلب: ', 'Order ID: ') + o.order_code) : el('div'),
         el('div', 'o-date', new Date(o.created_at).toLocaleDateString(isEn() ? 'en-GB' : 'ar-EG', { day: 'numeric', month: 'long', year: 'numeric' })));
       top.append(name, el('span', 'o-badge ' + st.cls, st.text)); row.append(top);
       if (st.step) {
@@ -397,16 +416,24 @@
   function renderAll() { renderHeaderBtn(); renderOrders(); }
 
   /* ---------- تسجيل الأوردر (بيتبعت وانت بتفتح الواتساب) ---------- */
-  function save(details, total) {
-    if (!user || !token) return false;
-    fetch(`${SB_URL}/rest/v1/my_orders`, {
-      method: 'POST', keepalive: true,
-      headers: { apikey: SB_KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-      body: JSON.stringify({ details, total })
-    }).then(async r => { if (r.ok) setTimeout(loadOrders, 800); else console.error('4U save:', r.status, await r.text()); }).catch(e => console.error('4U save:', e));
+  // رقم الطلب: عشوائي، 8 حروف وأرقام من غير الحروف المتشابهة (I O 0 1). مثال: 4U-K7M2-QX9D
+  const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  function newCode() {
+    const b = new Uint8Array(8); crypto.getRandomValues(b);
+    const s = Array.from(b, x => ALPHA[x % 32]).join('');
+    return '4U-' + s.slice(0, 4) + '-' + s.slice(4);
+  }
+  // بيسجّل الأوردر لأي حد: عنده حساب أو لأ
+  function save(details, total, code) {
+    const headers = { apikey: SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' };
+    if (user && token) headers.Authorization = 'Bearer ' + token;
+    const body = { details, total }; if (code) body.order_code = code;
+    fetch(`${SB_URL}/rest/v1/my_orders`, { method: 'POST', keepalive: true, headers, body: JSON.stringify(body) })
+      .then(async r => { if (r.ok) { if (user) setTimeout(loadOrders, 800); } else console.error('4U save:', r.status, await r.text()); })
+      .catch(e => console.error('4U save:', e));
     return true;
   }
-  window.fourU = { open: () => openLogin({ mode: 'up' }), user: () => user, save };
+  window.fourU = { open: () => openLogin({ mode: 'up' }), user: () => user, save, newCode };
 
   /* ---------- تشغيل ---------- */
   const lib = document.createElement('script');
