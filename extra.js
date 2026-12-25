@@ -276,8 +276,10 @@ function openCart(title, base) {
         $('cNotes').value.trim() ? `${t('ملاحظات', 'Notes')}: ${$('cNotes').value.trim()}` : '',
         `${t('الإجمالي', 'Total')}: ${money()}`];
       const text = lines.filter(Boolean).join('\n');
-      if (window.fourU) window.fourU.save(text, total());
-      openWhatsApp(text);
+      // رقم الطلب بيتكتب في أول الرسالة وبيتسجل في الجدول، لأي عميل (عنده حساب أو لأ)
+      const code = window.fourU && window.fourU.newCode ? window.fourU.newCode() : '';
+      if (window.fourU) window.fourU.save(text, total(), code);
+      openWhatsApp((code ? `${t('رقم الطلب', 'Order ID')}: ${code}\n` : '') + text);
     }
   };
   update();
