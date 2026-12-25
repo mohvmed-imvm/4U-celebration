@@ -54,48 +54,49 @@ const CATEGORIES = {
 
 const templates = [
   {
-    id: "secure-message",
+    id: "christmas-tree",
     isNew: true,
     category: "Newyear",
-    price: 200,
-    oldPrice: 250,
-    emoji: "🎂",
-    miniBrand: "HAPPY BIRTHDAY",
-    previewTitle: "Make a wish",
-    previewCaption: "A little magic just for you",
-    theme: "theme-anniversary-5",
-    url: "https://mohvmed-imvm.github.io/Secure-Message/",
-    note: { ar: "باسوورد الموديل: 1234", en: "Preview password: 1234" },
-    ar: {
-      title: "Secure Message",
-      description: "ديزاين بينك كيوت، باسوورد، بصمه، جواب، مسدج كبيره، صور، اغنيه، تورته فيها شمع بيطفي ع شكل قلوب❤️<br> الديزاين فيه 3 صور مجانيين",
-      type: "مناسبة شخصية"
-    },
-    en: {
-      title: "Secure Message",
-      description: "A birthday cake design: press and hold, swipe through the photos, and open a book with your message and a song.",
-      type: "Personal occasion"
-    }
-  },
-  {
-    id: "cake",
-    isNew: true,
-    category: "Newyear",
-    price: 250,
+    price: 220,
     oldPrice: 300,
     emoji: "🎂",
     miniBrand: "HAPPY BIRTHDAY",
     previewTitle: "Make a wish",
     previewCaption: "A little magic just for you",
     theme: "theme-anniversary-4",
-    url: "https://mohvmed-imvm.github.io/Cake/",
+    url: "https://mohvmed-imvm.github.io/Christmas-Tree/",
+    note: { ar: "باسوورد الموديل: 2027", en: "Preview password: 2027" },
     ar: {
-      title: "Cake",
-      description: "ديزاين رومانتيك بيرجندي، بصمه، عد تنازلي فيه اسم صاحب العيد ميلاد، كتاب فيه صوركو ومسدج عايز تقولها لصاحب العيد ميلاد، صور ع شكل قلب، صور تقلبها زي الالبوم، تورته وفيها شمع وبيظهر وراها بلالين وصوره بتحبوها❤️<br> الديزاين فيه 3 صور مجانيين",
+      title: "Christmas Tree",
+      description: "ديزاين كريسماس كيوت، باسوورد، شجره كريسماس متعلق عليها صوركو، جواب، مسدج كبيره، اغنية❤️<br> الديزاين فيه 4 صور مجانيين",
       type: "مناسبة شخصية"
     },
     en: {
-      title: "Cake",
+      title: "Christmas Tree",
+      description: "A birthday cake design: press and hold, swipe through the photos, and open a book with your message and a song.",
+      type: "Personal occasion"
+    }
+  },
+  {
+    id: "christmas-letter",
+    isNew: true,
+    category: "Newyear",
+    price: 190,
+    oldPrice: 250,
+    emoji: "🎂",
+    miniBrand: "HAPPY BIRTHDAY",
+    previewTitle: "Make a wish",
+    previewCaption: "A little magic just for you",
+    theme: "theme-anniversary-5",
+    url: "https://mohvmed-imvm.github.io/Christmas-Letter/",
+    note: { ar: "باسوورد الموديل: 2027", en: "Preview password: 2027" },
+    ar: {
+      title: "Christmas Letter",
+      description: "ديزاين كريسماس كيوت، باسوورد، شجره كريسماس متعلق عليها صوركو، جواب، مسدج كبيره، اغنية❤️<br> الديزاين فيه 4 صور مجانيين",
+      type: "مناسبة شخصية"
+    },
+    en: {
+      title: "Christmas Letter",
       description: "A birthday cake design: press and hold, swipe through the photos, and open a book with your message and a song.",
       type: "Personal occasion"
     }
@@ -125,6 +126,29 @@ const templates = [
     }
   },
   {
+    id: "secure-message",
+    category: "Newyear",
+    price: 200,
+    oldPrice: 250,
+    emoji: "🎂",
+    miniBrand: "HAPPY BIRTHDAY",
+    previewTitle: "Make a wish",
+    previewCaption: "A little magic just for you",
+    theme: "theme-anniversary-5",
+    url: "https://mohvmed-imvm.github.io/Secure-Message/",
+    note: { ar: "باسوورد الموديل: 1234", en: "Preview password: 1234" },
+    ar: {
+      title: "Secure Message",
+      description: "ديزاين بينك كيوت، باسوورد، بصمه، جواب، مسدج كبيره، صور، اغنيه، تورته فيها شمع بيطفي ع شكل قلوب❤️<br> الديزاين فيه 3 صور مجانيين",
+      type: "مناسبة شخصية"
+    },
+    en: {
+      title: "Secure Message",
+      description: "A birthday cake design: press and hold, swipe through the photos, and open a book with your message and a song.",
+      type: "Personal occasion"
+    }
+  },
+  {
     id: "letter-password",
     category: "birthday",
     price: 250,
@@ -143,6 +167,27 @@ const templates = [
     en: {
       title: "Letter Password",
       description: "A gentle letter design with a password screen, a long message, both your names, photos, and a song.",
+      type: "Personal occasion"
+    }
+  },
+  {
+    id: "cake",
+    category: "Newyear",
+    price: 250,
+    emoji: "🎂",
+    miniBrand: "HAPPY BIRTHDAY",
+    previewTitle: "Make a wish",
+    previewCaption: "A little magic just for you",
+    theme: "theme-anniversary-4",
+    url: "https://mohvmed-imvm.github.io/Cake/",
+    ar: {
+      title: "Cake",
+      description: "ديزاين رومانتيك بيرجندي، بصمه، عد تنازلي فيه اسم صاحب العيد ميلاد، كتاب فيه صوركو ومسدج عايز تقولها لصاحب العيد ميلاد، صور ع شكل قلب، صور تقلبها زي الالبوم، تورته وفيها شمع وبيظهر وراها بلالين وصوره بتحبوها❤️<br> الديزاين فيه 3 صور مجانيين",
+      type: "مناسبة شخصية"
+    },
+    en: {
+      title: "Cake",
+      description: "A birthday cake design: press and hold, swipe through the photos, and open a book with your message and a song.",
       type: "Personal occasion"
     }
   },
