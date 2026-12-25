@@ -57,9 +57,9 @@ const templates = [
     id: "christmas-tree",
     isNew: true,
     category: "Newyear",
-    price: 220,
-    oldPrice: 300,
+    price: 300,
     emoji: "🎂",
+    discount: 30,
     miniBrand: "HAPPY BIRTHDAY",
     previewTitle: "Make a wish",
     previewCaption: "A little magic just for you",
@@ -81,8 +81,8 @@ const templates = [
     id: "christmas-letter",
     isNew: true,
     category: "Newyear",
-    price: 190,
-    oldPrice: 250,
+    price: 255,
+    discount: 25,
     emoji: "🎂",
     miniBrand: "HAPPY BIRTHDAY",
     previewTitle: "Make a wish",
@@ -582,13 +582,32 @@ function formatPrice(value) {
   return `${number.toLocaleString("en-US")} ${CONFIG.currency[currentLanguage] || CONFIG.currency.ar}`;
 }
 
+// الخصم: ضيف discount: 25 في أي ديزاين انت عايزه (والسعر الأصلي يفضل في price)
+function discountOf(item) {
+  const d = Number(item.discount);
+  return d > 0 && d < 100 && Number(item.price) > 0 ? d : 0;
+}
+
 function priceText(item) {
-  return formatPrice(item.price);
+  const d = discountOf(item);
+  return formatPrice(d ? Math.round(item.price * (1 - d / 100)) : item.price);
+}
+
+// شريط الخصم. offerNote و offerNoteEn اختياريين
+function offerHTML(item) {
+  const d = discountOf(item);
+  if (!d) return "";
+  const en = currentLanguage === "en";
+  const note = (en ? item.offerNoteEn : item.offerNote) || "";
+  return `<span class="offer">
+    <strong>${en ? `${d}% OFF` : `خصم ${d}%`}</strong>
+    ${note ? `<small>${note}</small>` : ""}
+  </span>`;
 }
 
 function priceHTML(item) {
   const price = priceText(item);
-  const old = formatPrice(item.oldPrice);
+  const old = formatPrice(discountOf(item) ? item.price : item.oldPrice);
 
   if (!price) {
     return `<strong class="ask">${
@@ -599,6 +618,7 @@ function priceHTML(item) {
   return `
     <strong><bdi>${price}</bdi></strong>
     ${old ? `<del><bdi>${old}</bdi></del>` : ""}
+    ${offerHTML(item)}
   `;
 }
 
