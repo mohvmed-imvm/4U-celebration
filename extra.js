@@ -202,6 +202,38 @@ window.addEventListener('fouru-auth', () => {
   if (dlg.open) hintAccount((ar, eng) => (document.documentElement.lang === 'en' ? eng : ar));
 });
 
+/* ===== أمثلة صورة اللينك ===== */
+// عندك صور حقيقية؟ ارفعها جنب الموقع واكتب أساميها هنا، مثلًا ['link1.jpg', 'link2.jpg']
+const LINK_IMAGES = ['link1.jpg', 'link2.jpg', 'link3.jpg' , 'link4.jpg', 'link5.jpg', 'link6.jpg'];
+const LINK_SAMPLES = [
+  { icon: '♡', ar: 'هدية ليكي ♡', en: 'A gift for you ♡', bg: 'linear-gradient(135deg,#ff8ecb,#ffc4e1)' },
+  { icon: '✦', ar: 'Ahmed & Sara', en: 'Ahmed & Sara', bg: 'linear-gradient(135deg,#2a1c48,#7b4fa8)' },
+  { icon: '❀', ar: 'كل سنة وانت طيب', en: 'Happy birthday', bg: 'linear-gradient(135deg,#ffd9a0,#ff9fb2)' }
+];
+const linkCss = document.createElement('style');
+linkCss.textContent = `.lk{margin-top:12px;padding:6px;border-radius:14px;background:#dcf8c6;color:#111;text-align:start}
+.lk-img{display:flex;align-items:center;justify-content:center;height:130px;border-radius:10px;color:#fff;font-size:54px;text-shadow:0 2px 8px rgba(0,0,0,.25)}
+.lk-txt{padding:8px 6px 4px;line-height:1.6}
+.lk-txt b{display:block;font-size:14px}
+.lk-txt small{display:block;color:#667;font-size:11px;direction:ltr;text-align:start}
+.lk-pic{display:block;width:100%;margin-top:12px;border-radius:14px}`;
+document.head.append(linkCss);
+const linkDlg = document.createElement('dialog');
+linkDlg.className = 'cart';
+document.body.append(linkDlg);
+
+function openLink(t) {
+  const list = LINK_IMAGES.length
+    ? LINK_IMAGES.map(src => `<img class="lk-pic" src="${src}" alt="">`).join('')
+    : LINK_SAMPLES.map(s => `<div class="lk"><div class="lk-img" style="background:${s.bg}">${s.icon}</div>
+        <div class="lk-txt"><b>${t(s.ar, s.en)}</b><small>your-gift-link.com</small></div></div>`).join('');
+  linkDlg.innerHTML = `<header class="c-head"><h3>${t('صورة للينك', 'Link preview image')}</h3>
+    <button type="button" class="cart-close" aria-label="${t('إغلاق', 'Close')}">✕</button></header>
+    <div class="c-body"><p>${t('دي الصورة اللي بتظهر مع اللينك لما تبعته على واتساب او انستجرام.', 'This is the picture shown with your link when you send it on WhatsApp.')}</p>${list}</div>`;
+  linkDlg.onclick = e => { if (e.target === linkDlg || e.target.closest('.cart-close')) linkDlg.close(); };
+  linkDlg.showModal();
+}
+
 function openCart(title, base) {
   const en = document.documentElement.lang === 'en';
   const t = (ar, eng) => (en ? eng : ar);
@@ -223,6 +255,8 @@ function openCart(title, base) {
       ${row('cSong', t('أغنية', 'Song'), '', true)}
       ${row('cPass', t('باسوورد', 'Password'), pass ? t('مجاني', 'Free') : '+50')}
       ${row('cVideo', t('فيديو', 'Video'), '+40')}
+      ${row('cLink', t('صورة للينك', 'Link preview image'), '+20')}
+      <button type="button" class="qr-see link-see">${t('شوف شكل صورة اللينك', 'See link preview examples')}</button>
       ${row('cQr', t('كود QR', 'QR code'), '+40')}
       <small id="cQrPick"></small>
       <button type="button" class="qr-see">${t('شوف شكل كود QR', 'See QR styles')}</button>
@@ -238,7 +272,7 @@ function openCart(title, base) {
   const $ = id => dlg.querySelector('#' + id);
   const photos = () => (free === null ? 0 : Number($('cPhotos').textContent));
   const extra = () => Math.max(0, photos() - (free || 0));
-  const paid = [['cPass', pass ? 0 : 50, t('باسوورد', 'Password')], ['cVideo', 40, t('فيديو', 'Video')], ['cQr', 40, t('كود QR', 'QR code')]];
+  const paid = [['cPass', pass ? 0 : 50, t('باسوورد', 'Password')], ['cVideo', 40, t('فيديو', 'Video')], ['cLink', 20, t('صورة للينك', 'Link preview image')], ['cQr', 40, t('كود QR', 'QR code')]];
   const total = () => paid.reduce((sum, [id, p]) => sum + ($(id).checked ? p : 0), base + extra() * 15);
   const money = () => total() + cur;
   const update = () => { $('cTotal').textContent = money(); };
@@ -261,6 +295,7 @@ function openCart(title, base) {
   dlg.onclick = e => {
     if (e.target === dlg || e.target.closest('.cart-close')) return dlg.close();
     if (e.target.closest('.acct-open')) return window.fourU && window.fourU.open();
+    if (e.target.closest('.link-see')) return openLink(t);
     if (e.target.closest('.qr-see')) return openQr(t, picked);
     const step = e.target.dataset.step;
     if (step) {
