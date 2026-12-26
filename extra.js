@@ -150,9 +150,8 @@ css.textContent = `.qr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap
 .qr-grid button[aria-pressed=true]{border-color:var(--pink)}
 .qr-grid img{display:block;width:100%;border-radius:6px;margin-bottom:4px}
 .qr-see{margin-top:8px;padding:6px 12px;background:none;border:1px solid var(--pink);border-radius:20px;color:var(--pink);font:inherit;cursor:pointer}
-.qr-glow{margin-top:14px;padding:12px 28px;border:0;border-radius:30px;font:inherit;font-weight:700;color:#100c1c;cursor:pointer;background:linear-gradient(90deg,#ff8ecb,#b79cff,#7fd8ff,#ffd27f,#ff8ecb);background-size:300% 100%;animation:qrColors 4s linear infinite,qrPulse 1.6s ease-in-out infinite}
-@keyframes qrColors{to{background-position:300% 0}}
-@keyframes qrPulse{0%,100%{box-shadow:0 0 6px #ff8ecb}50%{box-shadow:0 0 24px #ff8ecb}}
+.qr-glow{margin-top:14px;padding:12px 28px;border:0;border-radius:30px;font:inherit;font-weight:700;color:#100c1c;cursor:pointer;background:#ff8ecb;animation:qrPulse 1.6s ease-in-out infinite}
+@keyframes qrPulse{0%,100%{box-shadow:0 0 0 #ff8ecb;filter:brightness(.8)}50%{box-shadow:0 0 22px #ff8ecb;filter:brightness(1.1)}}
 @media (prefers-reduced-motion:reduce){.qr-glow{animation:none}}`;
 document.head.append(css);
 const qrDlg = document.createElement('dialog');
